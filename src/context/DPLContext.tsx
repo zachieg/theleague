@@ -136,7 +136,11 @@ export function DPLProvider({ children }: { children: ReactNode }) {
         const data: StoredData = JSON.parse(stored);
         setTeams(data.teams);
         setMatchups(data.matchups);
-        setRankings(data.rankings);
+        // Clear notes for teams ranked below 5 (commissioners can still add later)
+        const cleanedRankings = data.rankings.map(r =>
+          r.rank > 5 ? { ...r, notes: '' } : r
+        );
+        setRankings(cleanedRankings);
         setBets(data.bets);
         setPromos(data.promos);
         setWeeklyLines(data.weeklyLines);

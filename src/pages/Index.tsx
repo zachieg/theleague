@@ -7,7 +7,7 @@ import AnimatedBackground from '@/components/AnimatedBackground';
 const features = [
   { icon: Calendar, title: 'This Week', description: 'Live scores, matchups, and standings', path: '/this-week' },
   { icon: Trophy, title: 'Power Rankings', description: "Who's hot and who's not", path: '/rankings' },
-  { icon: DollarSign, title: 'El Libre', description: 'Odds, futures, and betting lines', path: '/book' },
+  { icon: DollarSign, title: 'El Libro', description: 'Odds, futures, and betting lines', path: '/book' },
   { icon: Crown, title: 'Leyj of the Week', description: 'Most like MRob', path: '/leyj' },
 ];
 
