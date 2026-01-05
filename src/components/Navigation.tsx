@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, LogOut, Menu, X, Shield } from 'lucide-react';
+import { Lock, LogOut, Menu, X, Shield, Sun, Moon } from 'lucide-react';
 import { useDPL } from '@/context/DPLContext';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -14,11 +14,12 @@ const navLinks = [
   { path: '/this-week', label: 'This Week' },
   { path: '/rankings', label: 'Power Rankings' },
   { path: '/book', label: 'The Book' },
+  { path: '/leyj', label: 'LEYJ of the Week' },
 ];
 
 export default function Navigation() {
   const location = useLocation();
-  const { isCommissioner, login, logout } = useDPL();
+  const { isCommissioner, login, logout, theme, toggleTheme } = useDPL();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [password, setPassword] = useState('');
@@ -47,8 +48,8 @@ export default function Navigation() {
       >
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Logos */}
-            <Link to="/" className="flex items-center gap-3 group">
+            {/* Left: Logos */}
+            <Link to="/" className="flex items-center gap-8 md:gap-10 group">
               <motion.img 
                 src={northwesternLogo} 
                 alt="Northwestern" 
@@ -61,11 +62,10 @@ export default function Navigation() {
                 className="h-8 md:h-10 w-auto"
                 whileHover={{ scale: 1.05 }}
               />
-              <span className="hidden sm:block text-lg font-bold text-gradient ml-2">DPL</span>
             </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-1">
+            {/* Center: Navigation */}
+            <div className="hidden lg:flex items-center gap-1">
               {navLinks.map((link) => (
                 <Link
                   key={link.path}
@@ -85,13 +85,35 @@ export default function Navigation() {
               ))}
             </div>
 
-            {/* Commissioner Button */}
-            <div className="flex items-center gap-2">
+            {/* Right: DPL 2026 + Theme Toggle + Commissioner */}
+            <div className="flex items-center gap-3 md:gap-4">
+              <span className="hidden md:block text-xl font-bold text-gradient">DPL 2026</span>
+              
+              {/* Theme Toggle */}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleTheme}
+                className="w-9 h-9"
+              >
+                <motion.div
+                  initial={false}
+                  animate={{ rotate: theme === 'dark' ? 0 : 180 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="w-5 h-5 text-gold" />
+                  ) : (
+                    <Moon className="w-5 h-5 text-primary" />
+                  )}
+                </motion.div>
+              </Button>
+
               {isCommissioner && (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/20 border border-primary/50 text-xs font-medium text-primary-foreground"
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/20 border border-primary/50 text-xs font-medium text-primary"
                 >
                   <Shield className="w-3 h-3" />
                   Commissioner
@@ -121,7 +143,7 @@ export default function Navigation() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="md:hidden"
+                className="lg:hidden"
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
               >
                 {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -137,7 +159,7 @@ export default function Navigation() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-xl"
+              className="lg:hidden border-t border-border/50 bg-background/95 backdrop-blur-xl"
             >
               <div className="container mx-auto px-4 py-4 space-y-1">
                 {navLinks.map((link) => (

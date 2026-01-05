@@ -12,14 +12,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { AlertCircle, Plus, Pencil, Trash2, Sparkles, TrendingUp } from 'lucide-react';
+import { AlertCircle, Plus, Pencil, Trash2, Sparkles, TrendingUp, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function TheBook() {
   const { 
     teams, bets, promos, weeklyLines, matchups, 
     isCommissioner, addBet, updateBet, deleteBet,
-    addPromo, updatePromo, deletePromo, getTeamById
+    addPromo, updatePromo, deletePromo, getTeamById,
+    updateTeam, updateWeeklyLine
   } = useDPL();
 
   const [isAddBetOpen, setIsAddBetOpen] = useState(false);
@@ -27,6 +28,10 @@ export default function TheBook() {
   const [filterBetStatus, setFilterBetStatus] = useState<string>('all');
   const [newBet, setNewBet] = useState({ bettor: '', description: '', odds: 0, stake: 0 });
   const [newPromo, setNewPromo] = useState({ title: '', description: '', odds: '' });
+  const [editingOdds, setEditingOdds] = useState<{ id: string; field: string } | null>(null);
+  const [editValue, setEditValue] = useState('');
+  const [editingBet, setEditingBet] = useState<{ id: string; field: string } | null>(null);
+  const [savedIndicator, setSavedIndicator] = useState<string | null>(null);
 
   const sortedTeams = [...teams].sort((a, b) => a.odds - b.odds);
 
@@ -56,6 +61,45 @@ export default function TheBook() {
     }
   };
 
+  const showSaved = (id: string) => {
+    setSavedIndicator(id);
+    setTimeout(() => setSavedIndicator(null), 1500);
+  };
+
+  const handleSaveOdds = (teamId: string) => {
+    const odds = parseInt(editValue) || 0;
+    updateTeam(teamId, { odds });
+    setEditingOdds(null);
+    showSaved(teamId);
+  };
+
+  const handleSaveWeeklyLine = (lineId: string, field: 'team1Odds' | 'team2Odds') => {
+    const odds = parseInt(editValue) || 0;
+    updateWeeklyLine(lineId, { [field]: odds });
+    setEditingOdds(null);
+    showSaved(`${lineId}-${field}`);
+  };
+
+  const handleSaveBetField = (betId: string, field: string) => {
+    let value: any = editValue;
+    if (field === 'odds' || field === 'stake' || field === 'payout') {
+      value = parseFloat(editValue) || 0;
+    }
+    updateBet(betId, { [field]: value });
+    setEditingBet(null);
+    showSaved(`bet-${betId}-${field}`);
+  };
+
+  const startEditOdds = (id: string, field: string, currentValue: number) => {
+    setEditingOdds({ id, field });
+    setEditValue(currentValue.toString());
+  };
+
+  const startEditBet = (id: string, field: string, currentValue: any) => {
+    setEditingBet({ id, field });
+    setEditValue(currentValue.toString());
+  };
+
   return (
     <div className="min-h-screen pt-24 pb-12">
       <AnimatedBackground />
@@ -83,7 +127,7 @@ export default function TheBook() {
             </div>
             <div>
               <p className="text-xl font-bold">Please direct all bets to Titty</p>
-              <p className="text-muted-foreground">Official DPL bookmaker since 2025</p>
+              <p className="text-muted-foreground">He's the goat. Welcome back, Titty.</p>
             </div>
           </motion.div>
         </motion.div>
@@ -107,6 +151,7 @@ export default function TheBook() {
               <div className="p-4 border-b border-border/50 flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-primary" />
                 <h2 className="text-xl font-bold">Championship Futures</h2>
+                {isCommissioner && <span className="text-xs text-muted-foreground ml-2">(click odds to edit)</span>}
               </div>
               <div className="overflow-x-auto">
                 <Table>
@@ -123,7 +168,31 @@ export default function TheBook() {
                         <TableCell className="font-mono text-muted-foreground">{idx + 1}</TableCell>
                         <TableCell className="font-medium">{getTeamName(team)}</TableCell>
                         <TableCell className="text-right">
-                          <OddsDisplay odds={team.odds} size="sm" />
+                          {isCommissioner && editingOdds?.id === team.id ? (
+                            <div className="flex items-center justify-end gap-2">
+                              <Input
+                                type="number"
+                                value={editValue}
+                                onChange={(e) => setEditValue(e.target.value)}
+                                className="w-24 h-8 text-right"
+                                onKeyDown={(e) => e.key === 'Enter' && handleSaveOdds(team.id)}
+                                autoFocus
+                              />
+                              <Button size="sm" className="h-8" onClick={() => handleSaveOdds(team.id)}>Save</Button>
+                            </div>
+                          ) : (
+                            <div 
+                              className={cn(
+                                "inline-flex items-center gap-2",
+                                isCommissioner && "cursor-pointer hover:opacity-70"
+                              )}
+                              onClick={() => isCommissioner && startEditOdds(team.id, 'odds', team.odds)}
+                            >
+                              <OddsDisplay odds={team.odds} size="sm" />
+                              {savedIndicator === team.id && <Check className="w-4 h-4 text-success" />}
+                              {isCommissioner && <Pencil className="w-3 h-3 opacity-0 group-hover:opacity-50" />}
+                            </div>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -160,13 +229,53 @@ export default function TheBook() {
                       <span className="text-xs text-muted-foreground">{matchup.time}</span>
                     </div>
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between p-3 rounded-lg bg-card/50">
+                      <div className="flex items-center justify-between p-3 rounded-lg bg-card/50 group">
                         <span className="font-medium">{getTeamName(team1)}</span>
-                        <OddsDisplay odds={line.team1Odds} />
+                        {isCommissioner && editingOdds?.id === line.id && editingOdds?.field === 'team1Odds' ? (
+                          <div className="flex items-center gap-2">
+                            <Input
+                              type="number"
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)}
+                              className="w-20 h-8 text-right"
+                              onKeyDown={(e) => e.key === 'Enter' && handleSaveWeeklyLine(line.id, 'team1Odds')}
+                              autoFocus
+                            />
+                            <Button size="sm" className="h-8" onClick={() => handleSaveWeeklyLine(line.id, 'team1Odds')}>Save</Button>
+                          </div>
+                        ) : (
+                          <div 
+                            className={cn("inline-flex items-center gap-2", isCommissioner && "cursor-pointer")}
+                            onClick={() => isCommissioner && startEditOdds(line.id, 'team1Odds', line.team1Odds)}
+                          >
+                            <OddsDisplay odds={line.team1Odds} />
+                            {savedIndicator === `${line.id}-team1Odds` && <Check className="w-4 h-4 text-success" />}
+                          </div>
+                        )}
                       </div>
-                      <div className="flex items-center justify-between p-3 rounded-lg bg-card/50">
+                      <div className="flex items-center justify-between p-3 rounded-lg bg-card/50 group">
                         <span className="font-medium">{getTeamName(team2)}</span>
-                        <OddsDisplay odds={line.team2Odds} />
+                        {isCommissioner && editingOdds?.id === line.id && editingOdds?.field === 'team2Odds' ? (
+                          <div className="flex items-center gap-2">
+                            <Input
+                              type="number"
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)}
+                              className="w-20 h-8 text-right"
+                              onKeyDown={(e) => e.key === 'Enter' && handleSaveWeeklyLine(line.id, 'team2Odds')}
+                              autoFocus
+                            />
+                            <Button size="sm" className="h-8" onClick={() => handleSaveWeeklyLine(line.id, 'team2Odds')}>Save</Button>
+                          </div>
+                        ) : (
+                          <div 
+                            className={cn("inline-flex items-center gap-2", isCommissioner && "cursor-pointer")}
+                            onClick={() => isCommissioner && startEditOdds(line.id, 'team2Odds', line.team2Odds)}
+                          >
+                            <OddsDisplay odds={line.team2Odds} />
+                            {savedIndicator === `${line.id}-team2Odds` && <Check className="w-4 h-4 text-success" />}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </motion.div>
@@ -254,12 +363,115 @@ export default function TheBook() {
                     </TableHeader>
                     <TableBody>
                       {filteredBets.map(bet => (
-                        <TableRow key={bet.id}>
-                          <TableCell className="font-medium">{bet.bettor}</TableCell>
-                          <TableCell className="max-w-[200px] truncate">{bet.description}</TableCell>
-                          <TableCell><OddsDisplay odds={bet.odds} size="sm" /></TableCell>
-                          <TableCell className="font-mono">${bet.stake}</TableCell>
-                          <TableCell className="font-mono text-success">${bet.payout.toFixed(2)}</TableCell>
+                        <TableRow key={bet.id} className="group">
+                          <TableCell className="font-medium">
+                            {isCommissioner && editingBet?.id === bet.id && editingBet?.field === 'bettor' ? (
+                              <div className="flex items-center gap-1">
+                                <Input
+                                  value={editValue}
+                                  onChange={(e) => setEditValue(e.target.value)}
+                                  className="w-24 h-7"
+                                  onKeyDown={(e) => e.key === 'Enter' && handleSaveBetField(bet.id, 'bettor')}
+                                  autoFocus
+                                />
+                                <Button size="sm" className="h-7 px-2" onClick={() => handleSaveBetField(bet.id, 'bettor')}>✓</Button>
+                              </div>
+                            ) : (
+                              <span 
+                                className={cn(isCommissioner && "cursor-pointer hover:text-primary")}
+                                onClick={() => isCommissioner && startEditBet(bet.id, 'bettor', bet.bettor)}
+                              >
+                                {bet.bettor}
+                              </span>
+                            )}
+                          </TableCell>
+                          <TableCell className="max-w-[200px]">
+                            {isCommissioner && editingBet?.id === bet.id && editingBet?.field === 'description' ? (
+                              <div className="flex items-center gap-1">
+                                <Input
+                                  value={editValue}
+                                  onChange={(e) => setEditValue(e.target.value)}
+                                  className="w-40 h-7"
+                                  onKeyDown={(e) => e.key === 'Enter' && handleSaveBetField(bet.id, 'description')}
+                                  autoFocus
+                                />
+                                <Button size="sm" className="h-7 px-2" onClick={() => handleSaveBetField(bet.id, 'description')}>✓</Button>
+                              </div>
+                            ) : (
+                              <span 
+                                className={cn("truncate block", isCommissioner && "cursor-pointer hover:text-primary")}
+                                onClick={() => isCommissioner && startEditBet(bet.id, 'description', bet.description)}
+                              >
+                                {bet.description}
+                              </span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {isCommissioner && editingBet?.id === bet.id && editingBet?.field === 'odds' ? (
+                              <div className="flex items-center gap-1">
+                                <Input
+                                  type="number"
+                                  value={editValue}
+                                  onChange={(e) => setEditValue(e.target.value)}
+                                  className="w-20 h-7"
+                                  onKeyDown={(e) => e.key === 'Enter' && handleSaveBetField(bet.id, 'odds')}
+                                  autoFocus
+                                />
+                                <Button size="sm" className="h-7 px-2" onClick={() => handleSaveBetField(bet.id, 'odds')}>✓</Button>
+                              </div>
+                            ) : (
+                              <span 
+                                className={cn(isCommissioner && "cursor-pointer")}
+                                onClick={() => isCommissioner && startEditBet(bet.id, 'odds', bet.odds)}
+                              >
+                                <OddsDisplay odds={bet.odds} size="sm" />
+                              </span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {isCommissioner && editingBet?.id === bet.id && editingBet?.field === 'stake' ? (
+                              <div className="flex items-center gap-1">
+                                <Input
+                                  type="number"
+                                  value={editValue}
+                                  onChange={(e) => setEditValue(e.target.value)}
+                                  className="w-20 h-7"
+                                  onKeyDown={(e) => e.key === 'Enter' && handleSaveBetField(bet.id, 'stake')}
+                                  autoFocus
+                                />
+                                <Button size="sm" className="h-7 px-2" onClick={() => handleSaveBetField(bet.id, 'stake')}>✓</Button>
+                              </div>
+                            ) : (
+                              <span 
+                                className={cn("font-mono", isCommissioner && "cursor-pointer hover:text-primary")}
+                                onClick={() => isCommissioner && startEditBet(bet.id, 'stake', bet.stake)}
+                              >
+                                ${bet.stake}
+                              </span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {isCommissioner && editingBet?.id === bet.id && editingBet?.field === 'payout' ? (
+                              <div className="flex items-center gap-1">
+                                <Input
+                                  type="number"
+                                  value={editValue}
+                                  onChange={(e) => setEditValue(e.target.value)}
+                                  className="w-20 h-7"
+                                  onKeyDown={(e) => e.key === 'Enter' && handleSaveBetField(bet.id, 'payout')}
+                                  autoFocus
+                                />
+                                <Button size="sm" className="h-7 px-2" onClick={() => handleSaveBetField(bet.id, 'payout')}>✓</Button>
+                              </div>
+                            ) : (
+                              <span 
+                                className={cn("font-mono text-success", isCommissioner && "cursor-pointer hover:opacity-70")}
+                                onClick={() => isCommissioner && startEditBet(bet.id, 'payout', bet.payout)}
+                              >
+                                ${bet.payout.toFixed(2)}
+                              </span>
+                            )}
+                          </TableCell>
                           <TableCell>
                             {isCommissioner ? (
                               <Select value={bet.hit} onValueChange={v => updateBet(bet.id, { hit: v as 'yes' | 'no' | 'pending' })}>
