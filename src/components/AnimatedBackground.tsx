@@ -10,7 +10,11 @@ interface Particle {
   opacity: number;
 }
 
-export default function AnimatedBackground() {
+interface AnimatedBackgroundProps {
+  isLanding?: boolean;
+}
+
+export default function AnimatedBackground({ isLanding = false }: AnimatedBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<Particle[]>([]);
   const animationRef = useRef<number>();
@@ -30,15 +34,17 @@ export default function AnimatedBackground() {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Initialize particles
-    const particleCount = 50;
+    // More particles and movement for landing page
+    const particleCount = isLanding ? 80 : 50;
+    const speedMultiplier = isLanding ? 1.5 : 1;
+
     particlesRef.current = Array.from({ length: particleCount }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.5,
-      vy: (Math.random() - 0.5) * 0.5,
-      size: Math.random() * 2 + 1,
-      opacity: Math.random() * 0.5 + 0.1,
+      vx: (Math.random() - 0.5) * 0.5 * speedMultiplier,
+      vy: (Math.random() - 0.5) * 0.5 * speedMultiplier,
+      size: Math.random() * 2 + (isLanding ? 1.5 : 1),
+      opacity: Math.random() * 0.5 + (isLanding ? 0.2 : 0.1),
     }));
 
     const animate = () => {
@@ -63,17 +69,18 @@ export default function AnimatedBackground() {
       });
 
       // Draw connections
+      const connectionDistance = isLanding ? 180 : 150;
       particlesRef.current.forEach((p1, i) => {
         particlesRef.current.slice(i + 1).forEach((p2) => {
           const dx = p1.x - p2.x;
           const dy = p1.y - p2.y;
           const distance = Math.sqrt(dx * dx + dy * dy);
 
-          if (distance < 150) {
+          if (distance < connectionDistance) {
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `hsla(267, 52%, 34%, ${0.1 * (1 - distance / 150)})`;
+            ctx.strokeStyle = `hsla(267, 52%, 34%, ${(isLanding ? 0.15 : 0.1) * (1 - distance / connectionDistance)})`;
             ctx.stroke();
           }
         });
@@ -90,29 +97,73 @@ export default function AnimatedBackground() {
         cancelAnimationFrame(animationRef.current);
       }
     };
-  }, []);
+  }, [isLanding]);
 
   return (
     <div className="fixed inset-0 -z-10 overflow-hidden">
       {/* Gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-b from-background via-background to-secondary/20" />
       
-      {/* Radial gradient */}
+      {/* Radial gradient - more dynamic on landing */}
       <motion.div 
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] rounded-full opacity-30"
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] rounded-full"
         style={{
           background: 'radial-gradient(ellipse, hsl(267 52% 34% / 0.3) 0%, transparent 70%)',
         }}
-        animate={{
+        animate={isLanding ? {
+          scale: [1, 1.2, 1],
+          opacity: [0.2, 0.4, 0.2],
+          x: ['-50%', '-45%', '-55%', '-50%'],
+        } : {
           scale: [1, 1.1, 1],
           opacity: [0.2, 0.3, 0.2],
         }}
         transition={{
-          duration: 8,
+          duration: isLanding ? 6 : 8,
           repeat: Infinity,
           ease: 'easeInOut',
         }}
       />
+
+      {/* Secondary glow for landing */}
+      {isLanding && (
+        <motion.div 
+          className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full"
+          style={{
+            background: 'radial-gradient(ellipse, hsl(45 93% 47% / 0.15) 0%, transparent 60%)',
+          }}
+          animate={{
+            scale: [1, 1.3, 1],
+            opacity: [0.1, 0.25, 0.1],
+          }}
+          transition={{
+            duration: 5,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: 1,
+          }}
+        />
+      )}
+
+      {/* Third glow for landing */}
+      {isLanding && (
+        <motion.div 
+          className="absolute top-1/3 left-1/4 w-[400px] h-[400px] rounded-full"
+          style={{
+            background: 'radial-gradient(ellipse, hsl(272 48% 44% / 0.2) 0%, transparent 60%)',
+          }}
+          animate={{
+            scale: [1.2, 1, 1.2],
+            opacity: [0.15, 0.3, 0.15],
+          }}
+          transition={{
+            duration: 7,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: 2,
+          }}
+        />
+      )}
 
       {/* Particles canvas */}
       <canvas ref={canvasRef} className="absolute inset-0" />

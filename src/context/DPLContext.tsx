@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { Team, Matchup, RankingEntry, Bet, Promo, WeeklyLine } from '@/lib/types';
+import { Team, Matchup, RankingEntry, Bet, Promo, WeeklyLine, LeyjEntry } from '@/lib/types';
 import { 
   initialTeams, 
   initialMatchups, 
@@ -7,6 +7,7 @@ import {
   initialBets, 
   initialPromos,
   initialWeeklyLines,
+  initialLeyjEntries,
   currentWeek 
 } from '@/lib/data';
 
@@ -18,7 +19,12 @@ interface DPLContextType {
   bets: Bet[];
   promos: Promo[];
   weeklyLines: WeeklyLine[];
+  leyjEntries: LeyjEntry[];
   currentWeek: number;
+  
+  // Theme
+  theme: 'dark' | 'light';
+  toggleTheme: () => void;
   
   // Auth
   isCommissioner: boolean;
@@ -51,6 +57,13 @@ interface DPLContextType {
   
   // Weekly lines
   updateWeeklyLine: (id: string, updates: Partial<WeeklyLine>) => void;
+  addWeeklyLine: (line: Omit<WeeklyLine, 'id'>) => void;
+  deleteWeeklyLine: (id: string) => void;
+  
+  // LEYJ operations
+  updateLeyjEntry: (id: string, updates: Partial<LeyjEntry>) => void;
+  addLeyjEntry: (entry: Omit<LeyjEntry, 'id'>) => void;
+  deleteLeyjEntry: (id: string) => void;
   
   // Helpers
   getTeamById: (id: string) => Team | undefined;
@@ -60,6 +73,7 @@ const DPLContext = createContext<DPLContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'dpl_2026_data';
 const AUTH_KEY = 'dpl_commissioner';
+const THEME_KEY = 'dpl_theme';
 const COMMISSIONER_PASSWORD = 'dpldrizzy';
 
 interface StoredData {
@@ -69,6 +83,7 @@ interface StoredData {
   bets: Bet[];
   promos: Promo[];
   weeklyLines: WeeklyLine[];
+  leyjEntries: LeyjEntry[];
 }
 
 export function DPLProvider({ children }: { children: ReactNode }) {
@@ -78,7 +93,9 @@ export function DPLProvider({ children }: { children: ReactNode }) {
   const [bets, setBets] = useState<Bet[]>([]);
   const [promos, setPromos] = useState<Promo[]>([]);
   const [weeklyLines, setWeeklyLines] = useState<WeeklyLine[]>([]);
+  const [leyjEntries, setLeyjEntries] = useState<LeyjEntry[]>([]);
   const [isCommissioner, setIsCommissioner] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
   // Load data from localStorage on mount
   useEffect(() => {
@@ -92,6 +109,7 @@ export function DPLProvider({ children }: { children: ReactNode }) {
         setBets(data.bets);
         setPromos(data.promos);
         setWeeklyLines(data.weeklyLines);
+        setLeyjEntries(data.leyjEntries || initialLeyjEntries);
       } catch {
         // Initialize with default data
         setTeams(initialTeams);
@@ -100,6 +118,7 @@ export function DPLProvider({ children }: { children: ReactNode }) {
         setBets(initialBets);
         setPromos(initialPromos);
         setWeeklyLines(initialWeeklyLines);
+        setLeyjEntries(initialLeyjEntries);
       }
     } else {
       setTeams(initialTeams);
@@ -108,6 +127,7 @@ export function DPLProvider({ children }: { children: ReactNode }) {
       setBets(initialBets);
       setPromos(initialPromos);
       setWeeklyLines(initialWeeklyLines);
+      setLeyjEntries(initialLeyjEntries);
     }
     
     // Check auth
@@ -115,15 +135,28 @@ export function DPLProvider({ children }: { children: ReactNode }) {
     if (auth === 'true') {
       setIsCommissioner(true);
     }
+    
+    // Load theme
+    const savedTheme = localStorage.getItem(THEME_KEY) as 'dark' | 'light' | null;
+    const preferredTheme = savedTheme || 'dark';
+    setTheme(preferredTheme);
+    document.documentElement.classList.toggle('dark', preferredTheme === 'dark');
   }, []);
 
   // Save data to localStorage when it changes
   useEffect(() => {
     if (teams.length > 0) {
-      const data: StoredData = { teams, matchups, rankings, bets, promos, weeklyLines };
+      const data: StoredData = { teams, matchups, rankings, bets, promos, weeklyLines, leyjEntries };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
-  }, [teams, matchups, rankings, bets, promos, weeklyLines]);
+  }, [teams, matchups, rankings, bets, promos, weeklyLines, leyjEntries]);
+
+  const toggleTheme = () => {
+    const newTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(newTheme);
+    localStorage.setItem(THEME_KEY, newTheme);
+    document.documentElement.classList.toggle('dark', newTheme === 'dark');
+  };
 
   const login = (password: string): boolean => {
     if (password === COMMISSIONER_PASSWORD) {
@@ -213,6 +246,29 @@ export function DPLProvider({ children }: { children: ReactNode }) {
     setWeeklyLines(prev => prev.map(wl => wl.id === id ? { ...wl, ...updates } : wl));
   };
 
+  const addWeeklyLine = (line: Omit<WeeklyLine, 'id'>) => {
+    const newId = `wl${Date.now()}`;
+    setWeeklyLines(prev => [...prev, { ...line, id: newId }]);
+  };
+
+  const deleteWeeklyLine = (id: string) => {
+    setWeeklyLines(prev => prev.filter(wl => wl.id !== id));
+  };
+
+  // LEYJ operations
+  const updateLeyjEntry = (id: string, updates: Partial<LeyjEntry>) => {
+    setLeyjEntries(prev => prev.map(l => l.id === id ? { ...l, ...updates } : l));
+  };
+
+  const addLeyjEntry = (entry: Omit<LeyjEntry, 'id'>) => {
+    const newId = `l${Date.now()}`;
+    setLeyjEntries(prev => [...prev, { ...entry, id: newId }]);
+  };
+
+  const deleteLeyjEntry = (id: string) => {
+    setLeyjEntries(prev => prev.filter(l => l.id !== id));
+  };
+
   return (
     <DPLContext.Provider value={{
       teams,
@@ -221,7 +277,10 @@ export function DPLProvider({ children }: { children: ReactNode }) {
       bets,
       promos,
       weeklyLines,
+      leyjEntries,
       currentWeek,
+      theme,
+      toggleTheme,
       isCommissioner,
       login,
       logout,
@@ -240,6 +299,11 @@ export function DPLProvider({ children }: { children: ReactNode }) {
       addPromo,
       deletePromo,
       updateWeeklyLine,
+      addWeeklyLine,
+      deleteWeeklyLine,
+      updateLeyjEntry,
+      addLeyjEntry,
+      deleteLeyjEntry,
       getTeamById,
     }}>
       {children}

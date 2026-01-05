@@ -3,8 +3,10 @@ export interface Team {
   player1: string;
   player2: string;
   odds: number;
-  wins: number;
-  losses: number;
+  wins: number; // Series wins
+  losses: number; // Series losses
+  gamesWon: number; // Individual game wins
+  gamesLost: number; // Individual game losses
   group?: string;
 }
 
@@ -12,8 +14,10 @@ export interface Matchup {
   id: string;
   team1Id: string;
   team2Id: string;
-  score1: number;
-  score2: number;
+  score1: number; // Series score (0-2)
+  score2: number; // Series score (0-2)
+  gamesWon1: number; // Individual game wins
+  gamesWon2: number; // Individual game wins
   status: 'upcoming' | 'live' | 'final';
   date: string;
   time?: string;
@@ -56,6 +60,14 @@ export interface WeeklyLine {
   spread?: number;
 }
 
+export interface LeyjEntry {
+  id: string;
+  week: number;
+  winnerName: string;
+  description: string;
+  date: string;
+}
+
 export type MovementIndicator = 'up' | 'down' | 'same';
 
 export const getMovement = (current: number, previous: number): MovementIndicator => {
@@ -71,4 +83,8 @@ export const formatOdds = (odds: number): string => {
 
 export const getTeamName = (team: Team): string => {
   return `${team.player1}/${team.player2}`;
+};
+
+export const formatSeriesScore = (score1: number, score2: number): string => {
+  return `${score1}-${score2}`;
 };

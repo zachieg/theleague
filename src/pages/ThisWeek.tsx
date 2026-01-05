@@ -45,6 +45,8 @@ export default function ThisWeek() {
         ...newMatchup,
         score1: 0,
         score2: 0,
+        gamesWon1: 0,
+        gamesWon2: 0,
         status: 'upcoming',
         week: currentWeek,
       });
@@ -263,7 +265,10 @@ export default function ThisWeek() {
                       )}
                     >
                       <span className="truncate font-medium">{getTeamName(team)}</span>
-                      <span className="text-muted-foreground ml-2">{team.wins}-{team.losses}</span>
+                      <div className="flex flex-col items-end ml-2">
+                        <span className="font-bold">{team.wins}-{team.losses}</span>
+                        <span className="text-xs text-muted-foreground">({team.gamesWon || 0}-{team.gamesLost || 0})</span>
+                      </div>
                     </div>
                   ))}
                 </div>

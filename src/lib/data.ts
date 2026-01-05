@@ -1,38 +1,38 @@
-import { Team, Matchup, RankingEntry, Bet, Promo, WeeklyLine } from './types';
+import { Team, Matchup, RankingEntry, Bet, Promo, WeeklyLine, LeyjEntry } from './types';
 
 export const initialTeams: Team[] = [
-  { id: '1', player1: 'Pat', player2: 'Dame', odds: -110, wins: 0, losses: 0, group: 'A' },
-  { id: '2', player1: 'Gutty', player2: 'Myles', odds: 190, wins: 0, losses: 0, group: 'E' },
-  { id: '3', player1: 'Lick', player2: 'JC', odds: 200, wins: 0, losses: 0, group: 'F' },
-  { id: '4', player1: 'Ross', player2: 'Trox', odds: 240, wins: 0, losses: 0, group: 'B' },
-  { id: '5', player1: 'Slater', player2: 'Shannon', odds: 250, wins: 0, losses: 0, group: 'C' },
-  { id: '6', player1: 'David', player2: 'Zach', odds: 260, wins: 0, losses: 0, group: 'G' },
-  { id: '7', player1: 'Will', player2: 'MRob', odds: 350, wins: 0, losses: 0, group: 'H' },
-  { id: '8', player1: 'Sam', player2: 'Zoller', odds: 400, wins: 0, losses: 0, group: 'D' },
-  { id: '9', player1: 'Stadt', player2: 'Max', odds: 450, wins: 0, losses: 0, group: 'H' },
-  { id: '10', player1: 'Keim', player2: 'Muriel', odds: 450, wins: 0, losses: 0, group: 'B' },
-  { id: '11', player1: 'Berman', player2: 'Lesinski', odds: 500, wins: 0, losses: 0, group: 'G' },
-  { id: '12', player1: 'Owen', player2: 'Cooper', odds: 500, wins: 0, losses: 0, group: 'D' },
-  { id: '13', player1: 'Berk', player2: 'Chuck', odds: 550, wins: 0, losses: 0, group: 'A' },
-  { id: '14', player1: 'Julien', player2: 'Pantoja', odds: 750, wins: 0, losses: 0, group: 'A' },
-  { id: '15', player1: 'Stevo', player2: 'Saif', odds: 750, wins: 0, losses: 0, group: 'H' },
-  { id: '16', player1: 'Thomas', player2: 'Andres', odds: 800, wins: 0, losses: 0, group: 'B' },
-  { id: '17', player1: 'Leo', player2: 'Toby', odds: 850, wins: 0, losses: 0, group: 'E' },
-  { id: '18', player1: 'Jake', player2: 'Hoag', odds: 850, wins: 0, losses: 0, group: 'C' },
-  { id: '19', player1: 'Chaddha', player2: 'Joel', odds: 850, wins: 0, losses: 0, group: 'F' },
-  { id: '20', player1: 'Zoia', player2: 'Pel', odds: 850, wins: 0, losses: 0, group: 'G' },
-  { id: '21', player1: 'Caden', player2: 'Ryan', odds: 900, wins: 0, losses: 0, group: 'C' },
-  { id: '22', player1: 'Omer', player2: 'Yigit', odds: 950, wins: 0, losses: 0, group: 'E' },
-  { id: '23', player1: 'Saahil', player2: 'Titty', odds: 1000, wins: 0, losses: 0, group: 'E' },
-  { id: '24', player1: 'Miguel', player2: 'Kishan', odds: 1000, wins: 0, losses: 0, group: 'G' },
-  { id: '25', player1: 'Jared', player2: 'Misha', odds: 1000, wins: 0, losses: 0, group: 'F' },
-  { id: '26', player1: 'Harrison', player2: 'Isaac', odds: 1000, wins: 0, losses: 0, group: 'B' },
-  { id: '27', player1: 'AK', player2: 'Ellis', odds: 1000, wins: 0, losses: 0, group: 'C' },
-  { id: '28', player1: 'Jaisal', player2: 'Nico', odds: 1500, wins: 0, losses: 0, group: 'A' },
-  { id: '29', player1: 'Beckett', player2: 'Sean', odds: 2000, wins: 0, losses: 0, group: 'H' },
-  { id: '30', player1: 'Adi', player2: 'Bena', odds: 2000, wins: 0, losses: 0, group: 'F' },
-  { id: '31', player1: 'Trussler', player2: 'Bola', odds: 2000, wins: 0, losses: 0, group: 'D' },
-  { id: '32', player1: 'Cem', player2: 'Joe', odds: 10000, wins: 0, losses: 0, group: 'D' },
+  { id: '1', player1: 'Pat', player2: 'Dame', odds: -110, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'A' },
+  { id: '2', player1: 'Gutty', player2: 'Myles', odds: 190, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'E' },
+  { id: '3', player1: 'Lick', player2: 'JC', odds: 200, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'F' },
+  { id: '4', player1: 'Ross', player2: 'Trox', odds: 240, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'B' },
+  { id: '5', player1: 'Slater', player2: 'Shannon', odds: 250, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'C' },
+  { id: '6', player1: 'David', player2: 'Zach', odds: 260, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'G' },
+  { id: '7', player1: 'Will', player2: 'MRob', odds: 350, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'H' },
+  { id: '8', player1: 'Sam', player2: 'Zoller', odds: 400, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'D' },
+  { id: '9', player1: 'Stadt', player2: 'Max', odds: 450, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'H' },
+  { id: '10', player1: 'Keim', player2: 'Muriel', odds: 450, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'B' },
+  { id: '11', player1: 'Berman', player2: 'Lesinski', odds: 500, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'G' },
+  { id: '12', player1: 'Owen', player2: 'Cooper', odds: 500, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'D' },
+  { id: '13', player1: 'Berk', player2: 'Chuck', odds: 550, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'A' },
+  { id: '14', player1: 'Julien', player2: 'Pantoja', odds: 750, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'A' },
+  { id: '15', player1: 'Stevo', player2: 'Saif', odds: 750, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'H' },
+  { id: '16', player1: 'Thomas', player2: 'Andres', odds: 800, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'B' },
+  { id: '17', player1: 'Leo', player2: 'Toby', odds: 850, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'E' },
+  { id: '18', player1: 'Jake', player2: 'Hoag', odds: 850, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'C' },
+  { id: '19', player1: 'Chaddha', player2: 'Joel', odds: 850, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'F' },
+  { id: '20', player1: 'Zoia', player2: 'Pel', odds: 850, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'G' },
+  { id: '21', player1: 'Caden', player2: 'Ryan', odds: 900, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'C' },
+  { id: '22', player1: 'Omer', player2: 'Yigit', odds: 950, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'E' },
+  { id: '23', player1: 'Saahil', player2: 'Titty', odds: 1000, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'E' },
+  { id: '24', player1: 'Miguel', player2: 'Kishan', odds: 1000, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'G' },
+  { id: '25', player1: 'Jared', player2: 'Misha', odds: 1000, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'F' },
+  { id: '26', player1: 'Harrison', player2: 'Isaac', odds: 1000, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'B' },
+  { id: '27', player1: 'AK', player2: 'Ellis', odds: 1000, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'C' },
+  { id: '28', player1: 'Jaisal', player2: 'Nico', odds: 1500, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'A' },
+  { id: '29', player1: 'Beckett', player2: 'Sean', odds: 2000, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'H' },
+  { id: '30', player1: 'Adi', player2: 'Bena', odds: 2000, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'F' },
+  { id: '31', player1: 'Trussler', player2: 'Bola', odds: 2000, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'D' },
+  { id: '32', player1: 'Cem', player2: 'Joe', odds: 10000, wins: 0, losses: 0, gamesWon: 0, gamesLost: 0, group: 'D' },
 ];
 
 export const initialRankings: RankingEntry[] = [
@@ -71,15 +71,15 @@ export const initialRankings: RankingEntry[] = [
 ];
 
 export const initialMatchups: Matchup[] = [
-  // Week 1 Group Stage
-  { id: 'm1', team1Id: '14', team2Id: '13', score1: 21, score2: 18, status: 'final', date: '2026-01-06', week: 1, group: 'A' },
-  { id: 'm2', team1Id: '1', team2Id: '28', score1: 21, score2: 8, status: 'final', date: '2026-01-06', week: 1, group: 'A' },
-  { id: 'm3', team1Id: '4', team2Id: '16', score1: 21, score2: 15, status: 'final', date: '2026-01-06', week: 1, group: 'B' },
-  { id: 'm4', team1Id: '10', team2Id: '26', score1: 0, score2: 0, status: 'upcoming', date: '2026-01-07', time: '7:00 PM', week: 1, group: 'B' },
-  { id: 'm5', team1Id: '27', team2Id: '5', score1: 15, score2: 21, status: 'final', date: '2026-01-06', week: 1, group: 'C' },
-  { id: 'm6', team1Id: '21', team2Id: '18', score1: 0, score2: 0, status: 'upcoming', date: '2026-01-08', time: '8:00 PM', week: 1, group: 'C' },
-  { id: 'm7', team1Id: '12', team2Id: '31', score1: 21, score2: 12, status: 'final', date: '2026-01-06', week: 1, group: 'D' },
-  { id: 'm8', team1Id: '32', team2Id: '8', score1: 0, score2: 0, status: 'live', date: '2026-01-05', time: '9:00 PM', week: 1, group: 'D' },
+  // Week 1 Group Stage - Series scores (best of 3)
+  { id: 'm1', team1Id: '14', team2Id: '13', score1: 2, score2: 1, gamesWon1: 2, gamesWon2: 1, status: 'final', date: '2026-01-06', week: 1, group: 'A' },
+  { id: 'm2', team1Id: '1', team2Id: '28', score1: 2, score2: 0, gamesWon1: 2, gamesWon2: 0, status: 'final', date: '2026-01-06', week: 1, group: 'A' },
+  { id: 'm3', team1Id: '4', team2Id: '16', score1: 2, score2: 0, gamesWon1: 2, gamesWon2: 0, status: 'final', date: '2026-01-06', week: 1, group: 'B' },
+  { id: 'm4', team1Id: '10', team2Id: '26', score1: 0, score2: 0, gamesWon1: 0, gamesWon2: 0, status: 'upcoming', date: '2026-01-07', time: '7:00 PM', week: 1, group: 'B' },
+  { id: 'm5', team1Id: '27', team2Id: '5', score1: 0, score2: 2, gamesWon1: 0, gamesWon2: 2, status: 'final', date: '2026-01-06', week: 1, group: 'C' },
+  { id: 'm6', team1Id: '21', team2Id: '18', score1: 0, score2: 0, gamesWon1: 0, gamesWon2: 0, status: 'upcoming', date: '2026-01-08', time: '8:00 PM', week: 1, group: 'C' },
+  { id: 'm7', team1Id: '12', team2Id: '31', score1: 2, score2: 0, gamesWon1: 2, gamesWon2: 0, status: 'final', date: '2026-01-06', week: 1, group: 'D' },
+  { id: 'm8', team1Id: '32', team2Id: '8', score1: 0, score2: 1, gamesWon1: 0, gamesWon2: 1, status: 'live', date: '2026-01-05', time: '9:00 PM', week: 1, group: 'D' },
 ];
 
 export const initialBets: Bet[] = [
@@ -106,3 +106,13 @@ export const initialWeeklyLines: WeeklyLine[] = [
 export const groups = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
 export const currentWeek = 1;
+
+export const initialLeyjEntries: LeyjEntry[] = [
+  {
+    id: 'l1',
+    week: 1,
+    winnerName: 'TBD',
+    description: 'The first LEYJ of the Week will be announced after Week 1 games conclude. Check back for the inaugural winner of the 2026 season!',
+    date: '2026-01-12',
+  },
+];
