@@ -8,8 +8,15 @@ import {
   initialPromos,
   initialWeeklyLines,
   initialLeyjEntries,
-  currentWeek 
+  groups,
 } from '@/lib/data';
+
+export interface WeekData {
+  matchups: Matchup[];
+  standings: { teamId: string; wins: number; losses: number; gamesWon: number; gamesLost: number }[];
+  dateRange: string;
+  isArchived: boolean;
+}
 
 interface DPLContextType {
   // Data
@@ -21,6 +28,9 @@ interface DPLContextType {
   weeklyLines: WeeklyLine[];
   leyjEntries: LeyjEntry[];
   currentWeek: number;
+  weekDateRange: string;
+  weekArchive: Record<number, WeekData>;
+  isPlayoffs: boolean;
   
   // Theme
   theme: 'dark' | 'light';
@@ -65,6 +75,17 @@ interface DPLContextType {
   addLeyjEntry: (entry: Omit<LeyjEntry, 'id'>) => void;
   deleteLeyjEntry: (id: string) => void;
   
+  // Week management
+  setCurrentWeek: (week: number) => void;
+  setWeekDateRange: (range: string) => void;
+  advanceWeek: () => void;
+  viewArchivedWeek: (week: number) => WeekData | undefined;
+  startPlayoffs: () => void;
+  
+  // Group management
+  updateGroupName: (oldName: string, newName: string) => void;
+  getGroupNames: () => string[];
+  
   // Helpers
   getTeamById: (id: string) => Team | undefined;
 }
@@ -84,6 +105,11 @@ interface StoredData {
   promos: Promo[];
   weeklyLines: WeeklyLine[];
   leyjEntries: LeyjEntry[];
+  currentWeek: number;
+  weekDateRange: string;
+  weekArchive: Record<number, WeekData>;
+  isPlayoffs: boolean;
+  groupNames: string[];
 }
 
 export function DPLProvider({ children }: { children: ReactNode }) {
@@ -94,6 +120,11 @@ export function DPLProvider({ children }: { children: ReactNode }) {
   const [promos, setPromos] = useState<Promo[]>([]);
   const [weeklyLines, setWeeklyLines] = useState<WeeklyLine[]>([]);
   const [leyjEntries, setLeyjEntries] = useState<LeyjEntry[]>([]);
+  const [currentWeek, setCurrentWeekState] = useState(1);
+  const [weekDateRange, setWeekDateRangeState] = useState('January 5-12, 2026');
+  const [weekArchive, setWeekArchive] = useState<Record<number, WeekData>>({});
+  const [isPlayoffs, setIsPlayoffs] = useState(false);
+  const [groupNames, setGroupNames] = useState<string[]>(groups);
   const [isCommissioner, setIsCommissioner] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
@@ -110,6 +141,11 @@ export function DPLProvider({ children }: { children: ReactNode }) {
         setPromos(data.promos);
         setWeeklyLines(data.weeklyLines);
         setLeyjEntries(data.leyjEntries || initialLeyjEntries);
+        setCurrentWeekState(data.currentWeek || 1);
+        setWeekDateRangeState(data.weekDateRange || 'January 5-12, 2026');
+        setWeekArchive(data.weekArchive || {});
+        setIsPlayoffs(data.isPlayoffs || false);
+        setGroupNames(data.groupNames || groups);
       } catch {
         // Initialize with default data
         setTeams(initialTeams);
@@ -146,10 +182,13 @@ export function DPLProvider({ children }: { children: ReactNode }) {
   // Save data to localStorage when it changes
   useEffect(() => {
     if (teams.length > 0) {
-      const data: StoredData = { teams, matchups, rankings, bets, promos, weeklyLines, leyjEntries };
+      const data: StoredData = { 
+        teams, matchups, rankings, bets, promos, weeklyLines, leyjEntries,
+        currentWeek, weekDateRange, weekArchive, isPlayoffs, groupNames
+      };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
-  }, [teams, matchups, rankings, bets, promos, weeklyLines, leyjEntries]);
+  }, [teams, matchups, rankings, bets, promos, weeklyLines, leyjEntries, currentWeek, weekDateRange, weekArchive, isPlayoffs, groupNames]);
 
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
@@ -180,8 +219,11 @@ export function DPLProvider({ children }: { children: ReactNode }) {
   };
 
   const addTeam = (team: Omit<Team, 'id'>) => {
-    const newId = (Math.max(...teams.map(t => parseInt(t.id))) + 1).toString();
+    const newId = (Math.max(...teams.map(t => parseInt(t.id)), 0) + 1).toString();
     setTeams(prev => [...prev, { ...team, id: newId }]);
+    // Add ranking entry
+    const maxRank = Math.max(...rankings.map(r => r.rank), 0);
+    setRankings(prev => [...prev, { teamId: newId, rank: maxRank + 1, previousRank: maxRank + 1, notes: '' }]);
   };
 
   const deleteTeam = (id: string) => {
@@ -269,6 +311,63 @@ export function DPLProvider({ children }: { children: ReactNode }) {
     setLeyjEntries(prev => prev.filter(l => l.id !== id));
   };
 
+  // Week management
+  const setCurrentWeek = (week: number) => {
+    setCurrentWeekState(week);
+  };
+
+  const setWeekDateRange = (range: string) => {
+    setWeekDateRangeState(range);
+  };
+
+  const advanceWeek = () => {
+    // Archive current week
+    const currentWeekMatchups = matchups.filter(m => m.week === currentWeek);
+    const currentStandings = teams.map(t => ({
+      teamId: t.id,
+      wins: t.wins,
+      losses: t.losses,
+      gamesWon: t.gamesWon,
+      gamesLost: t.gamesLost,
+    }));
+
+    setWeekArchive(prev => ({
+      ...prev,
+      [currentWeek]: {
+        matchups: currentWeekMatchups,
+        standings: currentStandings,
+        dateRange: weekDateRange,
+        isArchived: true,
+      },
+    }));
+
+    // Advance to next week
+    if (currentWeek >= 3) {
+      setIsPlayoffs(true);
+      setCurrentWeekState(4); // Playoffs
+    } else {
+      setCurrentWeekState(currentWeek + 1);
+    }
+  };
+
+  const viewArchivedWeek = (week: number): WeekData | undefined => {
+    return weekArchive[week];
+  };
+
+  const startPlayoffs = () => {
+    setIsPlayoffs(true);
+    setCurrentWeekState(4);
+  };
+
+  // Group management
+  const updateGroupName = (oldName: string, newName: string) => {
+    setGroupNames(prev => prev.map(g => g === oldName ? newName : g));
+    setTeams(prev => prev.map(t => t.group === oldName ? { ...t, group: newName } : t));
+    setMatchups(prev => prev.map(m => m.group === oldName ? { ...m, group: newName } : m));
+  };
+
+  const getGroupNames = () => groupNames;
+
   return (
     <DPLContext.Provider value={{
       teams,
@@ -279,6 +378,9 @@ export function DPLProvider({ children }: { children: ReactNode }) {
       weeklyLines,
       leyjEntries,
       currentWeek,
+      weekDateRange,
+      weekArchive,
+      isPlayoffs,
       theme,
       toggleTheme,
       isCommissioner,
@@ -304,6 +406,13 @@ export function DPLProvider({ children }: { children: ReactNode }) {
       updateLeyjEntry,
       addLeyjEntry,
       deleteLeyjEntry,
+      setCurrentWeek,
+      setWeekDateRange,
+      advanceWeek,
+      viewArchivedWeek,
+      startPlayoffs,
+      updateGroupName,
+      getGroupNames,
       getTeamById,
     }}>
       {children}

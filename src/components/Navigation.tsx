@@ -13,8 +13,8 @@ const navLinks = [
   { path: '/', label: 'Home' },
   { path: '/this-week', label: 'This Week' },
   { path: '/rankings', label: 'Power Rankings' },
-  { path: '/book', label: 'The Book' },
-  { path: '/leyj', label: 'LEYJ of the Week' },
+  { path: '/book', label: 'El Libre' },
+  { path: '/leyj', label: 'Leyj of the Week' },
 ];
 
 export default function Navigation() {

@@ -85,7 +85,7 @@ export default function TeamRankingCard({ teamId, index }: TeamRankingCardProps)
             />
             <button onClick={handleSaveNotes} className="text-xs text-primary hover:underline">Save</button>
           </div>
-        ) : (
+        ) : ranking.notes ? (
           <p 
             className={cn(
               'text-sm text-muted-foreground truncate',
@@ -93,10 +93,17 @@ export default function TeamRankingCard({ teamId, index }: TeamRankingCardProps)
             )}
             onClick={isCommissioner ? handleEditNotes : undefined}
           >
-            {ranking.notes || 'No notes'}
+            {ranking.notes}
             {isCommissioner && <Pencil className="w-3 h-3 inline ml-1 opacity-0 group-hover:opacity-100" />}
           </p>
-        )}
+        ) : isCommissioner ? (
+          <p 
+            className="text-sm text-muted-foreground/50 truncate cursor-pointer hover:text-foreground"
+            onClick={handleEditNotes}
+          >
+            <Pencil className="w-3 h-3 inline mr-1 opacity-50" />
+          </p>
+        ) : null}
       </div>
 
       {/* Record */}

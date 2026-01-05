@@ -1,15 +1,198 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useDPL } from '@/context/DPLContext';
-import TeamRankingCard from '@/components/TeamRankingCard';
 import AnimatedBackground from '@/components/AnimatedBackground';
 import { Input } from '@/components/ui/input';
-import { Search, Clock } from 'lucide-react';
-import { getTeamName } from '@/lib/types';
+import { Search, Clock, GripVertical, ChevronUp, ChevronDown, Minus, Trophy, Medal, Pencil } from 'lucide-react';
+import { getTeamName, getMovement } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+
+interface SortableRankingCardProps {
+  teamId: string;
+  index: number;
+}
+
+function SortableRankingCard({ teamId, index }: SortableRankingCardProps) {
+  const { rankings, getTeamById, isCommissioner, updateRanking } = useDPL();
+  const ranking = rankings.find(r => r.teamId === teamId);
+  const team = getTeamById(teamId);
+  const [isEditingNotes, setIsEditingNotes] = useState(false);
+  const [notes, setNotes] = useState('');
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: teamId, disabled: !isCommissioner });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : undefined,
+    opacity: isDragging ? 0.8 : 1,
+  };
+
+  if (!ranking || !team) return null;
+
+  const movement = getMovement(ranking.rank, ranking.previousRank);
+  const movementDiff = Math.abs(ranking.rank - ranking.previousRank);
+
+  const isTop3 = ranking.rank <= 3;
+
+  const getMedalColor = () => {
+    if (ranking.rank === 1) return 'text-gold';
+    if (ranking.rank === 2) return 'text-silver';
+    if (ranking.rank === 3) return 'text-bronze';
+    return '';
+  };
+
+  const handleSaveNotes = () => {
+    updateRanking(teamId, { notes });
+    setIsEditingNotes(false);
+  };
+
+  const handleEditNotes = () => {
+    setNotes(ranking.notes);
+    setIsEditingNotes(true);
+  };
+
+  return (
+    <motion.div
+      ref={setNodeRef}
+      style={style}
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: index * 0.02 }}
+      className={cn(
+        'glass rounded-xl p-4 flex items-center gap-4 transition-all duration-300 group',
+        isTop3 && 'border-gold/30',
+        isDragging && 'shadow-2xl'
+      )}
+    >
+      {/* Drag Handle - Commissioner Only */}
+      {isCommissioner && (
+        <div
+          {...attributes}
+          {...listeners}
+          className="cursor-grab active:cursor-grabbing p-1 -ml-2 text-muted-foreground hover:text-foreground"
+        >
+          <GripVertical className="w-5 h-5" />
+        </div>
+      )}
+
+      {/* Rank */}
+      <div className={cn(
+        'w-12 h-12 flex items-center justify-center rounded-lg font-bold text-xl shrink-0',
+        isTop3 ? 'gradient-primary text-white' : 'bg-card border border-border'
+      )}>
+        {isTop3 ? (
+          <Trophy className={cn('w-6 h-6', getMedalColor())} />
+        ) : (
+          ranking.rank
+        )}
+      </div>
+
+      {/* Team Info */}
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2">
+          <h3 className="font-semibold text-lg truncate">{getTeamName(team)}</h3>
+          {isTop3 && <Medal className={cn('w-4 h-4 shrink-0', getMedalColor())} />}
+        </div>
+        {isEditingNotes ? (
+          <div className="flex gap-2 mt-1">
+            <Input
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="h-7 text-sm"
+              onKeyDown={(e) => e.key === 'Enter' && handleSaveNotes()}
+              autoFocus
+            />
+            <button onClick={handleSaveNotes} className="text-xs text-primary hover:underline">Save</button>
+          </div>
+        ) : ranking.notes ? (
+          <p 
+            className={cn(
+              'text-sm text-muted-foreground truncate',
+              isCommissioner && 'cursor-pointer hover:text-foreground'
+            )}
+            onClick={isCommissioner ? handleEditNotes : undefined}
+          >
+            {ranking.notes}
+            {isCommissioner && <Pencil className="w-3 h-3 inline ml-1 opacity-0 group-hover:opacity-100" />}
+          </p>
+        ) : isCommissioner ? (
+          <p 
+            className="text-sm text-muted-foreground/50 truncate cursor-pointer hover:text-foreground"
+            onClick={handleEditNotes}
+          >
+            <Pencil className="w-3 h-3 inline opacity-50" />
+          </p>
+        ) : null}
+      </div>
+
+      {/* Record */}
+      <div className="text-right shrink-0">
+        <p className="text-sm font-medium">{team.wins}-{team.losses}</p>
+        <p className="text-xs text-muted-foreground">Record</p>
+      </div>
+
+      {/* Movement */}
+      <div className={cn(
+        'w-12 flex flex-col items-center justify-center shrink-0',
+        movement === 'up' && 'text-success',
+        movement === 'down' && 'text-destructive',
+        movement === 'same' && 'text-muted-foreground'
+      )}>
+        {movement === 'up' && (
+          <>
+            <ChevronUp className="w-5 h-5" />
+            <span className="text-xs font-medium">+{movementDiff}</span>
+          </>
+        )}
+        {movement === 'down' && (
+          <>
+            <ChevronDown className="w-5 h-5" />
+            <span className="text-xs font-medium">-{movementDiff}</span>
+          </>
+        )}
+        {movement === 'same' && (
+          <Minus className="w-5 h-5" />
+        )}
+      </div>
+    </motion.div>
+  );
+}
 
 export default function Rankings() {
-  const { rankings, getTeamById } = useDPL();
+  const { rankings, getTeamById, isCommissioner, reorderRankings } = useDPL();
   const [search, setSearch] = useState('');
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   const sortedRankings = [...rankings].sort((a, b) => a.rank - b.rank);
 
@@ -20,9 +203,22 @@ export default function Rankings() {
     return name.includes(search.toLowerCase());
   });
 
-  const top5 = filteredRankings.filter(r => r.rank <= 5);
-  const mid = filteredRankings.filter(r => r.rank > 5 && r.rank <= 16);
-  const bottom = filteredRankings.filter(r => r.rank > 16);
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    
+    if (over && active.id !== over.id) {
+      const oldIndex = sortedRankings.findIndex(r => r.teamId === active.id);
+      const newIndex = sortedRankings.findIndex(r => r.teamId === over.id);
+      
+      const newRankings = arrayMove(sortedRankings, oldIndex, newIndex).map((r, idx) => ({
+        ...r,
+        previousRank: r.rank,
+        rank: idx + 1,
+      }));
+      
+      reorderRankings(newRankings);
+    }
+  };
 
   return (
     <div className="min-h-screen pt-24 pb-12">
@@ -42,6 +238,9 @@ export default function Rankings() {
             <Clock className="w-4 h-4" />
             <span>Last updated: January 5, 2026</span>
           </div>
+          {isCommissioner && (
+            <p className="text-sm text-primary mt-2">Drag teams to reorder rankings</p>
+          )}
         </motion.div>
 
         {/* Search */}
@@ -62,64 +261,29 @@ export default function Rankings() {
           </div>
         </motion.div>
 
-        {/* Top 5 */}
-        {top5.length > 0 && (
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="mb-8"
+        {/* Rankings List */}
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
           >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-2 h-8 rounded-full bg-gradient-to-b from-gold to-bronze" />
-              <h2 className="text-xl font-bold">Championship Contenders</h2>
-            </div>
-            <div className="space-y-3">
-              {top5.map((r, idx) => (
-                <TeamRankingCard key={r.teamId} teamId={r.teamId} index={idx} />
-              ))}
-            </div>
-          </motion.section>
-        )}
-
-        {/* Middle Tier */}
-        {mid.length > 0 && (
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="mb-8"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-2 h-8 rounded-full bg-gradient-to-b from-primary to-accent" />
-              <h2 className="text-xl font-bold">Playoff Hopefuls</h2>
-            </div>
-            <div className="space-y-3">
-              {mid.map((r, idx) => (
-                <TeamRankingCard key={r.teamId} teamId={r.teamId} index={idx + 5} />
-              ))}
-            </div>
-          </motion.section>
-        )}
-
-        {/* Bottom Tier */}
-        {bottom.length > 0 && (
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-2 h-8 rounded-full bg-gradient-to-b from-muted-foreground to-border" />
-              <h2 className="text-xl font-bold">The Rest</h2>
-            </div>
-            <div className="space-y-3">
-              {bottom.map((r, idx) => (
-                <TeamRankingCard key={r.teamId} teamId={r.teamId} index={idx + 16} />
-              ))}
-            </div>
-          </motion.section>
-        )}
+            <SortableContext
+              items={filteredRankings.map(r => r.teamId)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="space-y-3">
+                {filteredRankings.map((r, idx) => (
+                  <SortableRankingCard key={r.teamId} teamId={r.teamId} index={idx} />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
+        </motion.section>
 
         {filteredRankings.length === 0 && (
           <motion.div

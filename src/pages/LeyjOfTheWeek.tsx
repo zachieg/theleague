@@ -124,9 +124,9 @@ export default function LeyjOfTheWeek() {
             </motion.div>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-2">
-            <span className="text-gradient">LEYJ of the Week</span>
+            <span className="text-gradient">Leyj of the Week</span>
           </h1>
-          <p className="text-muted-foreground">The most legendary performance of the week</p>
+          <p className="text-muted-foreground">There's a whole equation for this. We won't get into it.</p>
         </motion.div>
 
         {/* Current Winner */}
