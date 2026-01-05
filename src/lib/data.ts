@@ -1,3 +1,4 @@
+// DPL 2026 Data - Managed via Claude Code
 import { Team, Matchup, RankingEntry, Bet, Promo, WeeklyLine, LeyjEntry } from './types';
 
 export const initialTeams: Team[] = [
