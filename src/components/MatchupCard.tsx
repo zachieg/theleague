@@ -11,9 +11,10 @@ import { useState } from 'react';
 interface MatchupCardProps {
   matchupId: string;
   className?: string;
+  isArchived?: boolean;
 }
 
-export default function MatchupCard({ matchupId, className }: MatchupCardProps) {
+export default function MatchupCard({ matchupId, className, isArchived = false }: MatchupCardProps) {
   const { matchups, teams, getTeamById, isCommissioner, updateMatchup, deleteMatchup } = useDPL();
   const matchup = matchups.find(m => m.id === matchupId);
   const [isEditing, setIsEditing] = useState(false);
@@ -177,7 +178,7 @@ export default function MatchupCard({ matchupId, className }: MatchupCardProps) 
           {isUpcoming && matchup.time && (
             <span className="text-xs text-muted-foreground">{matchup.time}</span>
           )}
-          {isCommissioner && (
+          {isCommissioner && !isArchived && (
             <div className="flex gap-1 ml-2">
               <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleEdit}>
                 <Pencil className="w-3 h-3" />

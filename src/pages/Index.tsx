@@ -5,10 +5,10 @@ import { Button } from '@/components/ui/button';
 import AnimatedBackground from '@/components/AnimatedBackground';
 
 const features = [
-  { icon: Calendar, title: 'This Week', description: 'Live scores, matchups, and standings', path: '/this-week', gradient: 'from-primary to-accent' },
-  { icon: Trophy, title: 'Power Rankings', description: "Who's hot and who's not", path: '/rankings', gradient: 'from-gold to-bronze' },
-  { icon: DollarSign, title: 'The Book', description: 'Odds, futures, and betting lines', path: '/book', gradient: 'from-success to-primary' },
-  { icon: Crown, title: 'LEYJ of the Week', description: 'Weekly legendary performances', path: '/leyj', gradient: 'from-gold to-primary' },
+  { icon: Calendar, title: 'This Week', description: 'Live scores, matchups, and standings', path: '/this-week' },
+  { icon: Trophy, title: 'Power Rankings', description: "Who's hot and who's not", path: '/rankings' },
+  { icon: DollarSign, title: 'El Libre', description: 'Odds, futures, and betting lines', path: '/book' },
+  { icon: Crown, title: 'Leyj of the Week', description: 'Most like MRob', path: '/leyj' },
 ];
 
 export default function Index() {
@@ -70,14 +70,16 @@ export default function Index() {
         <div className="container mx-auto max-w-6xl">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Explore the League</h2>
-            <p className="text-muted-foreground">Everything you need for DPL 2026</p>
+            <p className="text-muted-foreground">I hate the phone</p>
           </motion.div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((feature, index) => (
               <motion.div key={feature.path} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1 }}>
                 <Link to={feature.path}>
                   <motion.div whileHover={{ y: -8, scale: 1.02 }} whileTap={{ scale: 0.98 }} className="glass rounded-2xl p-8 h-full group cursor-pointer transition-all duration-300 hover:glow-primary">
-                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}><feature.icon className="w-7 h-7 text-white" /></div>
+                    <div className="w-14 h-14 rounded-xl bg-primary/20 border-2 border-primary/50 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary/30 transition-all">
+                      <feature.icon className="w-7 h-7 text-primary" />
+                    </div>
                     <h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">{feature.title}</h3>
                     <p className="text-muted-foreground text-sm">{feature.description}</p>
                   </motion.div>

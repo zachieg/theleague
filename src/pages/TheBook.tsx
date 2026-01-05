@@ -126,8 +126,8 @@ export default function TheBook() {
               <AlertCircle className="w-6 h-6 text-gold" />
             </div>
             <div>
-              <p className="text-xl font-bold">Please direct all bets to Titty</p>
-              <p className="text-muted-foreground">He's the goat. Welcome back, Titty.</p>
+              <p className="text-xl font-bold">He's the goat. Welcome back, Titty.</p>
+              <p className="text-muted-foreground">Please direct all bets to Titty</p>
             </div>
           </motion.div>
         </motion.div>
