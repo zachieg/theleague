@@ -1,0 +1,74 @@
+export interface Team {
+  id: string;
+  player1: string;
+  player2: string;
+  odds: number;
+  wins: number;
+  losses: number;
+  group?: string;
+}
+
+export interface Matchup {
+  id: string;
+  team1Id: string;
+  team2Id: string;
+  score1: number;
+  score2: number;
+  status: 'upcoming' | 'live' | 'final';
+  date: string;
+  time?: string;
+  week: number;
+  group?: string;
+}
+
+export interface RankingEntry {
+  teamId: string;
+  rank: number;
+  previousRank: number;
+  notes: string;
+}
+
+export interface Bet {
+  id: string;
+  bettor: string;
+  description: string;
+  odds: number;
+  stake: number;
+  payout: number;
+  hit: 'yes' | 'no' | 'pending';
+  collector?: string;
+  week?: number;
+}
+
+export interface Promo {
+  id: string;
+  title: string;
+  description: string;
+  odds?: string;
+  active: boolean;
+}
+
+export interface WeeklyLine {
+  id: string;
+  matchupId: string;
+  team1Odds: number;
+  team2Odds: number;
+  spread?: number;
+}
+
+export type MovementIndicator = 'up' | 'down' | 'same';
+
+export const getMovement = (current: number, previous: number): MovementIndicator => {
+  if (current < previous) return 'up';
+  if (current > previous) return 'down';
+  return 'same';
+};
+
+export const formatOdds = (odds: number): string => {
+  if (odds >= 0) return `+${odds}`;
+  return odds.toString();
+};
+
+export const getTeamName = (team: Team): string => {
+  return `${team.player1}/${team.player2}`;
+};

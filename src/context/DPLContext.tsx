@@ -1,0 +1,256 @@
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { Team, Matchup, RankingEntry, Bet, Promo, WeeklyLine } from '@/lib/types';
+import { 
+  initialTeams, 
+  initialMatchups, 
+  initialRankings, 
+  initialBets, 
+  initialPromos,
+  initialWeeklyLines,
+  currentWeek 
+} from '@/lib/data';
+
+interface DPLContextType {
+  // Data
+  teams: Team[];
+  matchups: Matchup[];
+  rankings: RankingEntry[];
+  bets: Bet[];
+  promos: Promo[];
+  weeklyLines: WeeklyLine[];
+  currentWeek: number;
+  
+  // Auth
+  isCommissioner: boolean;
+  login: (password: string) => boolean;
+  logout: () => void;
+  
+  // Team operations
+  updateTeam: (id: string, updates: Partial<Team>) => void;
+  addTeam: (team: Omit<Team, 'id'>) => void;
+  deleteTeam: (id: string) => void;
+  
+  // Matchup operations
+  updateMatchup: (id: string, updates: Partial<Matchup>) => void;
+  addMatchup: (matchup: Omit<Matchup, 'id'>) => void;
+  deleteMatchup: (id: string) => void;
+  
+  // Ranking operations
+  updateRanking: (teamId: string, updates: Partial<RankingEntry>) => void;
+  reorderRankings: (rankings: RankingEntry[]) => void;
+  
+  // Bet operations
+  updateBet: (id: string, updates: Partial<Bet>) => void;
+  addBet: (bet: Omit<Bet, 'id'>) => void;
+  deleteBet: (id: string) => void;
+  
+  // Promo operations
+  updatePromo: (id: string, updates: Partial<Promo>) => void;
+  addPromo: (promo: Omit<Promo, 'id'>) => void;
+  deletePromo: (id: string) => void;
+  
+  // Weekly lines
+  updateWeeklyLine: (id: string, updates: Partial<WeeklyLine>) => void;
+  
+  // Helpers
+  getTeamById: (id: string) => Team | undefined;
+}
+
+const DPLContext = createContext<DPLContextType | undefined>(undefined);
+
+const STORAGE_KEY = 'dpl_2026_data';
+const AUTH_KEY = 'dpl_commissioner';
+const COMMISSIONER_PASSWORD = 'dpldrizzy';
+
+interface StoredData {
+  teams: Team[];
+  matchups: Matchup[];
+  rankings: RankingEntry[];
+  bets: Bet[];
+  promos: Promo[];
+  weeklyLines: WeeklyLine[];
+}
+
+export function DPLProvider({ children }: { children: ReactNode }) {
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [matchups, setMatchups] = useState<Matchup[]>([]);
+  const [rankings, setRankings] = useState<RankingEntry[]>([]);
+  const [bets, setBets] = useState<Bet[]>([]);
+  const [promos, setPromos] = useState<Promo[]>([]);
+  const [weeklyLines, setWeeklyLines] = useState<WeeklyLine[]>([]);
+  const [isCommissioner, setIsCommissioner] = useState(false);
+
+  // Load data from localStorage on mount
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      try {
+        const data: StoredData = JSON.parse(stored);
+        setTeams(data.teams);
+        setMatchups(data.matchups);
+        setRankings(data.rankings);
+        setBets(data.bets);
+        setPromos(data.promos);
+        setWeeklyLines(data.weeklyLines);
+      } catch {
+        // Initialize with default data
+        setTeams(initialTeams);
+        setMatchups(initialMatchups);
+        setRankings(initialRankings);
+        setBets(initialBets);
+        setPromos(initialPromos);
+        setWeeklyLines(initialWeeklyLines);
+      }
+    } else {
+      setTeams(initialTeams);
+      setMatchups(initialMatchups);
+      setRankings(initialRankings);
+      setBets(initialBets);
+      setPromos(initialPromos);
+      setWeeklyLines(initialWeeklyLines);
+    }
+    
+    // Check auth
+    const auth = sessionStorage.getItem(AUTH_KEY);
+    if (auth === 'true') {
+      setIsCommissioner(true);
+    }
+  }, []);
+
+  // Save data to localStorage when it changes
+  useEffect(() => {
+    if (teams.length > 0) {
+      const data: StoredData = { teams, matchups, rankings, bets, promos, weeklyLines };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+  }, [teams, matchups, rankings, bets, promos, weeklyLines]);
+
+  const login = (password: string): boolean => {
+    if (password === COMMISSIONER_PASSWORD) {
+      setIsCommissioner(true);
+      sessionStorage.setItem(AUTH_KEY, 'true');
+      return true;
+    }
+    return false;
+  };
+
+  const logout = () => {
+    setIsCommissioner(false);
+    sessionStorage.removeItem(AUTH_KEY);
+  };
+
+  const getTeamById = (id: string) => teams.find(t => t.id === id);
+
+  // Team operations
+  const updateTeam = (id: string, updates: Partial<Team>) => {
+    setTeams(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t));
+  };
+
+  const addTeam = (team: Omit<Team, 'id'>) => {
+    const newId = (Math.max(...teams.map(t => parseInt(t.id))) + 1).toString();
+    setTeams(prev => [...prev, { ...team, id: newId }]);
+  };
+
+  const deleteTeam = (id: string) => {
+    setTeams(prev => prev.filter(t => t.id !== id));
+    setRankings(prev => prev.filter(r => r.teamId !== id));
+  };
+
+  // Matchup operations
+  const updateMatchup = (id: string, updates: Partial<Matchup>) => {
+    setMatchups(prev => prev.map(m => m.id === id ? { ...m, ...updates } : m));
+  };
+
+  const addMatchup = (matchup: Omit<Matchup, 'id'>) => {
+    const newId = `m${Date.now()}`;
+    setMatchups(prev => [...prev, { ...matchup, id: newId }]);
+  };
+
+  const deleteMatchup = (id: string) => {
+    setMatchups(prev => prev.filter(m => m.id !== id));
+    setWeeklyLines(prev => prev.filter(wl => wl.matchupId !== id));
+  };
+
+  // Ranking operations
+  const updateRanking = (teamId: string, updates: Partial<RankingEntry>) => {
+    setRankings(prev => prev.map(r => r.teamId === teamId ? { ...r, ...updates } : r));
+  };
+
+  const reorderRankings = (newRankings: RankingEntry[]) => {
+    setRankings(newRankings);
+  };
+
+  // Bet operations
+  const updateBet = (id: string, updates: Partial<Bet>) => {
+    setBets(prev => prev.map(b => b.id === id ? { ...b, ...updates } : b));
+  };
+
+  const addBet = (bet: Omit<Bet, 'id'>) => {
+    const newId = `b${Date.now()}`;
+    setBets(prev => [...prev, { ...bet, id: newId }]);
+  };
+
+  const deleteBet = (id: string) => {
+    setBets(prev => prev.filter(b => b.id !== id));
+  };
+
+  // Promo operations
+  const updatePromo = (id: string, updates: Partial<Promo>) => {
+    setPromos(prev => prev.map(p => p.id === id ? { ...p, ...updates } : p));
+  };
+
+  const addPromo = (promo: Omit<Promo, 'id'>) => {
+    const newId = `p${Date.now()}`;
+    setPromos(prev => [...prev, { ...promo, id: newId }]);
+  };
+
+  const deletePromo = (id: string) => {
+    setPromos(prev => prev.filter(p => p.id !== id));
+  };
+
+  // Weekly lines
+  const updateWeeklyLine = (id: string, updates: Partial<WeeklyLine>) => {
+    setWeeklyLines(prev => prev.map(wl => wl.id === id ? { ...wl, ...updates } : wl));
+  };
+
+  return (
+    <DPLContext.Provider value={{
+      teams,
+      matchups,
+      rankings,
+      bets,
+      promos,
+      weeklyLines,
+      currentWeek,
+      isCommissioner,
+      login,
+      logout,
+      updateTeam,
+      addTeam,
+      deleteTeam,
+      updateMatchup,
+      addMatchup,
+      deleteMatchup,
+      updateRanking,
+      reorderRankings,
+      updateBet,
+      addBet,
+      deleteBet,
+      updatePromo,
+      addPromo,
+      deletePromo,
+      updateWeeklyLine,
+      getTeamById,
+    }}>
+      {children}
+    </DPLContext.Provider>
+  );
+}
+
+export function useDPL() {
+  const context = useContext(DPLContext);
+  if (context === undefined) {
+    throw new Error('useDPL must be used within a DPLProvider');
+  }
+  return context;
+}
