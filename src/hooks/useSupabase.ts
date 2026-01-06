@@ -1,8 +1,22 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase, handleSupabaseError } from '@/lib/supabase';
+import { supabase } from '@/integrations/supabase/client';
 import { queryKeys } from '@/lib/queryKeys';
 import type { Team, Matchup, RankingEntry, Bet, Promo, WeeklyLine, LeyjEntry } from '@/lib/types';
 import { toast } from 'sonner';
+
+class SupabaseError extends Error {
+  constructor(message: string, public code?: string) {
+    super(message);
+    this.name = 'SupabaseError';
+  }
+}
+
+function handleSupabaseError(error: unknown): never {
+  if (error && typeof error === 'object' && 'message' in error) {
+    throw new SupabaseError(String(error.message), (error as { code?: string }).code);
+  }
+  throw new SupabaseError('An unknown error occurred');
+}
 
 // ============================================
 // TYPE CONVERTERS (DB snake_case -> App camelCase)
@@ -933,14 +947,15 @@ export function useAddWeekArchive() {
 
   return useMutation({
     mutationFn: async (archive: WeekArchiveEntry) => {
+      const insertData = {
+        week: archive.week,
+        date_range: archive.dateRange,
+        matchups_snapshot: archive.matchupsSnapshot,
+        standings_snapshot: archive.standingsSnapshot,
+      };
       const { data, error } = await supabase
         .from('week_archive')
-        .insert({
-          week: archive.week,
-          date_range: archive.dateRange,
-          matchups_snapshot: archive.matchupsSnapshot,
-          standings_snapshot: archive.standingsSnapshot,
-        })
+        .upsert(insertData as any)
         .select()
         .single();
 

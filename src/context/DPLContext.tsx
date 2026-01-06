@@ -13,7 +13,7 @@ import {
   useAppConfig, useUpdateAppConfig,
   useWeekArchive, useAddWeekArchive,
 } from '@/hooks/useSupabase';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/integrations/supabase/client';
 
 export interface WeekData {
   matchups: Matchup[];
