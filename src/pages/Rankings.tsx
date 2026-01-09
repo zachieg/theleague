@@ -5,6 +5,7 @@ import AnimatedBackground from '@/components/AnimatedBackground';
 import { Input } from '@/components/ui/input';
 import { Search, Clock, GripVertical, ChevronUp, ChevronDown, Minus, Trophy, Medal, Pencil } from 'lucide-react';
 import { getTeamName, getMovement } from '@/lib/types';
+import EditableTeamName from '@/components/EditableTeamName';
 import { cn } from '@/lib/utils';
 import {
   DndContext,
@@ -115,7 +116,9 @@ function SortableRankingCard({ teamId, index }: SortableRankingCardProps) {
       {/* Team Info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-lg truncate">{getTeamName(team)}</h3>
+          <h3 className="font-semibold text-lg truncate">
+            <EditableTeamName team={team} />
+          </h3>
           {isTop3 && <Medal className={cn('w-4 h-4 shrink-0', getMedalColor())} />}
         </div>
         {isEditingNotes ? (

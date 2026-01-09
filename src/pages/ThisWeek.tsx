@@ -4,6 +4,7 @@ import { useDPL } from '@/context/DPLContext';
 import { getTeamName } from '@/lib/types';
 import MatchupCard from '@/components/MatchupCard';
 import AnimatedBackground from '@/components/AnimatedBackground';
+import EditableTeamName from '@/components/EditableTeamName';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -448,7 +449,7 @@ export default function ThisWeek() {
                         idx < 2 && 'bg-success/10 border border-success/20'
                       )}
                     >
-                      <span className="truncate font-medium flex-1">{getTeamName(team)}</span>
+                      <span className="truncate font-medium flex-1"><EditableTeamName team={team} showEditIcon={false} /></span>
                       <div className="flex flex-col items-end ml-2">
                         {/* Match Record */}
                         {isCommissioner && !isViewingArchive && editingTeam?.id === team.id && (editingTeam?.field === 'wins' || editingTeam?.field === 'losses') ? (

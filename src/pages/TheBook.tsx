@@ -5,6 +5,7 @@ import { getTeamName, formatOdds } from '@/lib/types';
 import OddsDisplay from '@/components/OddsDisplay';
 import StatusBadge from '@/components/StatusBadge';
 import AnimatedBackground from '@/components/AnimatedBackground';
+import EditableTeamName from '@/components/EditableTeamName';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -166,7 +167,7 @@ export default function TheBook() {
                     {sortedTeams.map((team, idx) => (
                       <TableRow key={team.id} className="group hover:bg-primary/5">
                         <TableCell className="font-mono text-muted-foreground">{idx + 1}</TableCell>
-                        <TableCell className="font-medium">{getTeamName(team)}</TableCell>
+                        <TableCell className="font-medium"><EditableTeamName team={team} /></TableCell>
                         <TableCell className="text-right">
                           {isCommissioner && editingOdds?.id === team.id ? (
                             <div className="flex items-center justify-end gap-2">
@@ -230,7 +231,7 @@ export default function TheBook() {
                     </div>
                     <div className="space-y-3">
                       <div className="flex items-center justify-between p-3 rounded-lg bg-card/50 group">
-                        <span className="font-medium">{getTeamName(team1)}</span>
+                        <span className="font-medium"><EditableTeamName team={team1} /></span>
                         {isCommissioner && editingOdds?.id === line.id && editingOdds?.field === 'team1Odds' ? (
                           <div className="flex items-center gap-2">
                             <Input
@@ -254,7 +255,7 @@ export default function TheBook() {
                         )}
                       </div>
                       <div className="flex items-center justify-between p-3 rounded-lg bg-card/50 group">
-                        <span className="font-medium">{getTeamName(team2)}</span>
+                        <span className="font-medium"><EditableTeamName team={team2} /></span>
                         {isCommissioner && editingOdds?.id === line.id && editingOdds?.field === 'team2Odds' ? (
                           <div className="flex items-center gap-2">
                             <Input

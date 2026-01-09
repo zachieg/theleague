@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion';
 import { useDPL } from '@/context/DPLContext';
-import { getTeamName, getMovement } from '@/lib/types';
+import { getMovement } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { ChevronUp, ChevronDown, Minus, Trophy, Medal, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
+import EditableTeamName from '@/components/EditableTeamName';
 
 interface TeamRankingCardProps {
   teamId: string;
@@ -72,7 +73,9 @@ export default function TeamRankingCard({ teamId, index }: TeamRankingCardProps)
       {/* Team Info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-lg truncate">{getTeamName(team)}</h3>
+          <h3 className="font-semibold text-lg truncate">
+            <EditableTeamName team={team} />
+          </h3>
           {isTop3 && <Medal className={cn('w-4 h-4 shrink-0', getMedalColor())} />}
         </div>
         {isEditingNotes ? (

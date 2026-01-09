@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useState } from 'react';
+import EditableTeamName from '@/components/EditableTeamName';
 
 interface MatchupCardProps {
   matchupId: string;
@@ -57,9 +58,9 @@ export default function MatchupCard({ matchupId, className, isArchived = false }
     if (isUpcoming) {
       return (
         <div className="text-center py-4">
-          <span className="font-medium">{getTeamName(team1)}</span>
+          <span className="font-medium"><EditableTeamName team={team1} showEditIcon={false} /></span>
           <span className="mx-3 text-muted-foreground">vs</span>
-          <span className="font-medium">{getTeamName(team2)}</span>
+          <span className="font-medium"><EditableTeamName team={team2} showEditIcon={false} /></span>
         </div>
       );
     }
@@ -75,7 +76,7 @@ export default function MatchupCard({ matchupId, className, isArchived = false }
             'font-medium',
             isFinal && team1Winning && 'text-success'
           )}>
-            {getTeamName(team1)}
+            <EditableTeamName team={team1} showEditIcon={false} />
           </span>
           {isEditing ? (
             <Input
@@ -115,7 +116,7 @@ export default function MatchupCard({ matchupId, className, isArchived = false }
             'font-medium',
             isFinal && team2Winning && 'text-success'
           )}>
-            {getTeamName(team2)}
+            <EditableTeamName team={team2} showEditIcon={false} />
           </span>
           {isEditing ? (
             <Input
