@@ -3,7 +3,9 @@ import { motion } from 'framer-motion';
 import { useDPL } from '@/context/DPLContext';
 import AnimatedBackground from '@/components/AnimatedBackground';
 import { Input } from '@/components/ui/input';
-import { Search, Clock, GripVertical, ChevronUp, ChevronDown, Minus, Trophy, Medal, Pencil } from 'lucide-react';
+import { Search, Clock, GripVertical, ChevronUp, ChevronDown, Minus, Trophy, Medal, Pencil, RotateCcw, Undo2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { RankingEntry } from '@/lib/types';
 import { getTeamName, getMovement } from '@/lib/types';
 import EditableTeamName from '@/components/EditableTeamName';
 import { cn } from '@/lib/utils';
@@ -189,6 +191,7 @@ function SortableRankingCard({ teamId, index }: SortableRankingCardProps) {
 export default function Rankings() {
   const { rankings, getTeamById, isCommissioner, reorderRankings } = useDPL();
   const [search, setSearch] = useState('');
+  const [previousRankBackup, setPreviousRankBackup] = useState<Record<string, number> | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -223,6 +226,34 @@ export default function Rankings() {
     }
   };
 
+  const handleResetMovement = () => {
+    // Backup current previousRank values before reset
+    const backup: Record<string, number> = {};
+    rankings.forEach(r => {
+      backup[r.teamId] = r.previousRank;
+    });
+    setPreviousRankBackup(backup);
+
+    // Set previousRank = rank for all teams (clears movement indicators)
+    const resetRankings = rankings.map(r => ({
+      ...r,
+      previousRank: r.rank,
+    }));
+    reorderRankings(resetRankings);
+  };
+
+  const handleUndoReset = () => {
+    if (!previousRankBackup) return;
+
+    // Restore previousRank values from backup
+    const restoredRankings = rankings.map(r => ({
+      ...r,
+      previousRank: previousRankBackup[r.teamId] ?? r.previousRank,
+    }));
+    reorderRankings(restoredRankings);
+    setPreviousRankBackup(null);
+  };
+
   return (
     <div className="min-h-screen pt-24 pb-12">
       <AnimatedBackground />
@@ -242,7 +273,31 @@ export default function Rankings() {
             <span>Last updated: January 5, 2026</span>
           </div>
           {isCommissioner && (
-            <p className="text-sm text-primary mt-2">Drag teams to reorder rankings</p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <p className="text-sm text-primary">Drag teams to reorder rankings</p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleResetMovement}
+                  className="gap-1"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Reset Movement
+                </Button>
+                {previousRankBackup && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleUndoReset}
+                    className="gap-1"
+                  >
+                    <Undo2 className="w-3 h-3" />
+                    Undo Reset
+                  </Button>
+                )}
+              </div>
+            </div>
           )}
         </motion.div>
 
