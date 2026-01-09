@@ -215,7 +215,7 @@ export default function Rankings() {
       
       const newRankings = arrayMove(sortedRankings, oldIndex, newIndex).map((r, idx) => ({
         ...r,
-        previousRank: r.rank,
+        // Keep previousRank unchanged - it's the baseline for the season
         rank: idx + 1,
       }));
       
