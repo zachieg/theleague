@@ -286,85 +286,9 @@ export default function TheBook() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="grid md:grid-cols-2 gap-4"
+              className="glass rounded-xl p-12 text-center"
             >
-              {weeklyLines.map(line => {
-                const matchup = matchups.find(m => m.id === line.matchupId);
-                if (!matchup) return null;
-                const team1 = getTeamById(matchup.team1Id);
-                const team2 = getTeamById(matchup.team2Id);
-                if (!team1 || !team2) return null;
-
-                return (
-                  <motion.div
-                    key={line.id}
-                    whileHover={{ y: -4 }}
-                    className="glass rounded-xl p-6"
-                  >
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-sm text-muted-foreground">
-                        {matchup.group ? `Group ${matchup.group}` : 'Matchup'}
-                      </span>
-                      <span className="text-xs text-muted-foreground">{matchup.time}</span>
-                    </div>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between p-3 rounded-lg bg-card/50 group">
-                        <span className="font-medium"><EditableTeamName team={team1} /></span>
-                        {isCommissioner && editingOdds?.id === line.id && editingOdds?.field === 'team1Odds' ? (
-                          <div className="flex items-center gap-2">
-                            <Input
-                              type="number"
-                              value={editValue}
-                              onChange={(e) => setEditValue(e.target.value)}
-                              className="w-20 h-8 text-right"
-                              onKeyDown={(e) => e.key === 'Enter' && handleSaveWeeklyLine(line.id, 'team1Odds')}
-                              autoFocus
-                            />
-                            <Button size="sm" className="h-8" onClick={() => handleSaveWeeklyLine(line.id, 'team1Odds')}>Save</Button>
-                          </div>
-                        ) : (
-                          <div 
-                            className={cn("inline-flex items-center gap-2", isCommissioner && "cursor-pointer")}
-                            onClick={() => isCommissioner && startEditOdds(line.id, 'team1Odds', line.team1Odds)}
-                          >
-                            <OddsDisplay odds={line.team1Odds} />
-                            {savedIndicator === `${line.id}-team1Odds` && <Check className="w-4 h-4 text-success" />}
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex items-center justify-between p-3 rounded-lg bg-card/50 group">
-                        <span className="font-medium"><EditableTeamName team={team2} /></span>
-                        {isCommissioner && editingOdds?.id === line.id && editingOdds?.field === 'team2Odds' ? (
-                          <div className="flex items-center gap-2">
-                            <Input
-                              type="number"
-                              value={editValue}
-                              onChange={(e) => setEditValue(e.target.value)}
-                              className="w-20 h-8 text-right"
-                              onKeyDown={(e) => e.key === 'Enter' && handleSaveWeeklyLine(line.id, 'team2Odds')}
-                              autoFocus
-                            />
-                            <Button size="sm" className="h-8" onClick={() => handleSaveWeeklyLine(line.id, 'team2Odds')}>Save</Button>
-                          </div>
-                        ) : (
-                          <div 
-                            className={cn("inline-flex items-center gap-2", isCommissioner && "cursor-pointer")}
-                            onClick={() => isCommissioner && startEditOdds(line.id, 'team2Odds', line.team2Odds)}
-                          >
-                            <OddsDisplay odds={line.team2Odds} />
-                            {savedIndicator === `${line.id}-team2Odds` && <Check className="w-4 h-4 text-success" />}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-              {weeklyLines.length === 0 && (
-                <div className="col-span-2 text-center py-12 text-muted-foreground">
-                  No weekly lines set yet
-                </div>
-              )}
+              <p className="text-xl text-muted-foreground">To be updated shortly</p>
             </motion.div>
           </TabsContent>
 
