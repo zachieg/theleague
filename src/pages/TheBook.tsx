@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useDPL } from '@/context/DPLContext';
 import { getTeamName, formatOdds } from '@/lib/types';
@@ -13,8 +13,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { AlertCircle, Plus, Pencil, Trash2, Sparkles, TrendingUp, Check } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { AlertCircle, Plus, Pencil, Trash2, Sparkles, TrendingUp, Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+const BOOK_ANNOUNCEMENT_KEY = 'dpl_book_announcement';
 
 export default function TheBook() {
   const { 
@@ -33,6 +36,14 @@ export default function TheBook() {
   const [editValue, setEditValue] = useState('');
   const [editingBet, setEditingBet] = useState<{ id: string; field: string } | null>(null);
   const [savedIndicator, setSavedIndicator] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState('');
+  const [isEditingAnnouncement, setIsEditingAnnouncement] = useState(false);
+  const [announcementDraft, setAnnouncementDraft] = useState('');
+
+  useEffect(() => {
+    const saved = localStorage.getItem(BOOK_ANNOUNCEMENT_KEY);
+    if (saved) setAnnouncement(saved);
+  }, []);
 
   const sortedTeams = [...teams].sort((a, b) => a.odds - b.odds);
 
@@ -101,6 +112,22 @@ export default function TheBook() {
     setEditValue(currentValue.toString());
   };
 
+  const startEditAnnouncement = () => {
+    setAnnouncementDraft(announcement);
+    setIsEditingAnnouncement(true);
+  };
+
+  const saveAnnouncement = () => {
+    setAnnouncement(announcementDraft);
+    localStorage.setItem(BOOK_ANNOUNCEMENT_KEY, announcementDraft);
+    setIsEditingAnnouncement(false);
+  };
+
+  const cancelEditAnnouncement = () => {
+    setAnnouncementDraft('');
+    setIsEditingAnnouncement(false);
+  };
+
   return (
     <div className="min-h-screen pt-24 pb-12">
       <AnimatedBackground />
@@ -131,6 +158,57 @@ export default function TheBook() {
               <p className="text-muted-foreground">Please direct all bets to Titty</p>
             </div>
           </motion.div>
+
+          {/* Editable Announcement */}
+          {(announcement || isCommissioner) && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="mt-4"
+            >
+              {isEditingAnnouncement ? (
+                <div className="glass rounded-xl p-4 space-y-3">
+                  <Textarea
+                    value={announcementDraft}
+                    onChange={(e) => setAnnouncementDraft(e.target.value)}
+                    placeholder="Enter announcement text..."
+                    className="min-h-[100px] resize-none"
+                    autoFocus
+                  />
+                  <div className="flex items-center gap-2 justify-end">
+                    <Button size="sm" variant="ghost" onClick={cancelEditAnnouncement}>
+                      <X className="w-4 h-4 mr-1" />
+                      Cancel
+                    </Button>
+                    <Button size="sm" onClick={saveAnnouncement}>
+                      <Check className="w-4 h-4 mr-1" />
+                      Save
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className={cn(
+                    "glass rounded-xl p-4 group relative",
+                    isCommissioner && "cursor-pointer hover:bg-card/60 transition-colors"
+                  )}
+                  onClick={() => isCommissioner && startEditAnnouncement()}
+                >
+                  {announcement ? (
+                    <p className="text-muted-foreground whitespace-pre-wrap">{announcement}</p>
+                  ) : (
+                    isCommissioner && (
+                      <p className="text-muted-foreground/50 italic">Click to add an announcement...</p>
+                    )
+                  )}
+                  {isCommissioner && (
+                    <Pencil className="w-4 h-4 absolute top-4 right-4 opacity-0 group-hover:opacity-50 transition-opacity text-muted-foreground" />
+                  )}
+                </div>
+              )}
+            </motion.div>
+          )}
         </motion.div>
 
         {/* Tabs */}
