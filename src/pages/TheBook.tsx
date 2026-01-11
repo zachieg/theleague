@@ -559,7 +559,7 @@ export default function TheBook() {
                     whileHover={{ y: -4, scale: 1.02 }}
                     className="glass rounded-xl p-6 border-2 border-gold/20 relative overflow-hidden group"
                   >
-                    <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-gold/20 to-transparent" />
+                    <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-gold/20 to-transparent pointer-events-none" />
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2 mb-3">
                         <Sparkles className="w-5 h-5 text-gold" />
