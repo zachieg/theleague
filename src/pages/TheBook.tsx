@@ -19,6 +19,42 @@ import { cn } from '@/lib/utils';
 
 const BOOK_ANNOUNCEMENT_KEY = 'dpl_book_announcement';
 
+// Hardcoded futures data - separate from power rankings
+const FUTURES_DATA = [
+  { team: "Gayer / Kamenetz D", odds: -125 },
+  { team: "Tateosian / Zoller", odds: 140 },
+  { team: "Laitinen / Lesinski", odds: 145 },
+  { team: "Harkavy / Zuckerman", odds: 145 },
+  { team: "Garon / Rosenstadt", odds: 230 },
+  { team: "Hoag / Zukerman", odds: 240 },
+  { team: "Berkowitz / Lambert", odds: 250 },
+  { team: "Prabhu / Levitt", odds: 260 },
+  { team: "Teitelbaum / Chunduri", odds: 350 },
+  { team: "Khabie / Necheles", odds: 350 },
+  { team: "Kruger / Hamlin", odds: 350 },
+  { team: "Stiefel / Sheward", odds: 400 },
+  { team: "Hofmann / Kotain", odds: 450 },
+  { team: "Pashby / Cox", odds: 450 },
+  { team: "Trussler / Gomez", odds: 600 },
+  { team: "Merestsky / Arizpe", odds: 650 },
+  { team: "Londono / Harrison", odds: 700 },
+  { team: "Kulish / Kamenetz", odds: 750 },
+  { team: "Aizenberg / Mahmutogluu", odds: 800 },
+  { team: "Roth / Fardon", odds: 850 },
+  { team: "Toulouse / Contreras", odds: 850 },
+  { team: "Truman / Scipio Del Campo", odds: 850 },
+  { team: "Okada / Boccuzzi", odds: 850 },
+  { team: "Berman / Smith", odds: 900 },
+  { team: "Bryner / Pramer", odds: 900 },
+  { team: "Hartig / Jeng", odds: 1000 },
+  { team: "Lanier / Stein", odds: 1000 },
+  { team: "Kalapatapu / Bers", odds: 1200 },
+  { team: "Malhotra / Weller", odds: 1250 },
+  { team: "Ma / Eros", odds: 1450 },
+  { team: "Rosenstock / Benarroch", odds: 1750 },
+  { team: "Bazer / Klineman", odds: 1750 },
+];
+
 export default function TheBook() {
   const { 
     teams, bets, promos, weeklyLines, matchups, 
@@ -44,8 +80,6 @@ export default function TheBook() {
     const saved = localStorage.getItem(BOOK_ANNOUNCEMENT_KEY);
     if (saved) setAnnouncement(saved);
   }, []);
-
-  const sortedTeams = [...teams].sort((a, b) => a.odds - b.odds);
 
   const filteredBets = bets.filter(b => {
     if (filterBetStatus === 'all') return true;
@@ -230,7 +264,6 @@ export default function TheBook() {
               <div className="p-4 border-b border-border/50 flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-primary" />
                 <h2 className="text-xl font-bold">Championship Futures</h2>
-                {isCommissioner && <span className="text-xs text-muted-foreground ml-2">(click odds to edit)</span>}
               </div>
               <div className="overflow-x-auto">
                 <Table>
@@ -242,36 +275,12 @@ export default function TheBook() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {sortedTeams.map((team, idx) => (
-                      <TableRow key={team.id} className="group hover:bg-primary/5">
+                    {FUTURES_DATA.map((entry, idx) => (
+                      <TableRow key={entry.team} className="hover:bg-primary/5">
                         <TableCell className="font-mono text-muted-foreground">{idx + 1}</TableCell>
-                        <TableCell className="font-medium"><EditableTeamName team={team} /></TableCell>
+                        <TableCell className="font-medium">{entry.team}</TableCell>
                         <TableCell className="text-right">
-                          {isCommissioner && editingOdds?.id === team.id ? (
-                            <div className="flex items-center justify-end gap-2">
-                              <Input
-                                type="number"
-                                value={editValue}
-                                onChange={(e) => setEditValue(e.target.value)}
-                                className="w-24 h-8 text-right"
-                                onKeyDown={(e) => e.key === 'Enter' && handleSaveOdds(team.id)}
-                                autoFocus
-                              />
-                              <Button size="sm" className="h-8" onClick={() => handleSaveOdds(team.id)}>Save</Button>
-                            </div>
-                          ) : (
-                            <div 
-                              className={cn(
-                                "inline-flex items-center gap-2",
-                                isCommissioner && "cursor-pointer hover:opacity-70"
-                              )}
-                              onClick={() => isCommissioner && startEditOdds(team.id, 'odds', team.odds)}
-                            >
-                              <OddsDisplay odds={team.odds} size="sm" />
-                              {savedIndicator === team.id && <Check className="w-4 h-4 text-success" />}
-                              {isCommissioner && <Pencil className="w-3 h-3 opacity-0 group-hover:opacity-50" />}
-                            </div>
-                          )}
+                          <OddsDisplay odds={entry.odds} size="sm" />
                         </TableCell>
                       </TableRow>
                     ))}
