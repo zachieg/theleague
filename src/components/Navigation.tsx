@@ -15,6 +15,7 @@ const navLinks = [
   { path: '/rankings', label: 'Power Rankings' },
   { path: '/book', label: 'El Libro' },
   { path: '/leyj', label: 'Leyj of the Week' },
+  { path: '/standings', label: 'Standings' },
 ];
 
 export default function Navigation() {

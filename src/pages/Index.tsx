@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Calendar, Trophy, DollarSign, ChevronDown, Quote, Crown } from 'lucide-react';
+import { Calendar, Trophy, DollarSign, ChevronDown, Quote, Crown, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AnimatedBackground from '@/components/AnimatedBackground';
 
@@ -9,6 +9,7 @@ const features = [
   { icon: Trophy, title: 'Power Rankings', description: "Who's hot and who's not", path: '/rankings' },
   { icon: DollarSign, title: 'El Libro', description: 'Odds, futures, and betting lines', path: '/book' },
   { icon: Crown, title: 'Leyj of the Week', description: 'Most like MRob', path: '/leyj' },
+  { icon: Users, title: 'Standings', description: 'Group standings and records', path: '/standings' },
 ];
 
 export default function Index() {

@@ -10,6 +10,7 @@ import ThisWeek from "./pages/ThisWeek";
 import Rankings from "./pages/Rankings";
 import TheBook from "./pages/TheBook";
 import LeyjOfTheWeek from "./pages/LeyjOfTheWeek";
+import Standings from "./pages/Standings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
             <Route path="/rankings" element={<Rankings />} />
             <Route path="/book" element={<TheBook />} />
             <Route path="/leyj" element={<LeyjOfTheWeek />} />
+            <Route path="/standings" element={<Standings />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
