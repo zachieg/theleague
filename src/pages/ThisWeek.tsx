@@ -1,21 +1,291 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useDPL } from '@/context/DPLContext';
 import AnimatedBackground from '@/components/AnimatedBackground';
+import { cn } from '@/lib/utils';
+import { Circle, Pencil, Calendar } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+interface WeekMatchup {
+  id: string;
+  team1: string;
+  team2: string;
+  score1: number;
+  score2: number;
+  status: 'upcoming' | 'live' | 'final';
+}
+
+const initialMatchups: WeekMatchup[] = [
+  { id: '1', team1: 'Somolly Zukerman', team2: 'Roth/Fardon', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '2', team1: 'BK/Ape', team2: 'Austin/Fran', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '3', team1: 'Saif/Stevo', team2: 'Londono/Devan', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '4', team1: 'Adi/Bena', team2: 'Niklas/Rohin', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '5', team1: "Bl'cracka", team2: 'Stiefel/Sheward', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '6', team1: 'Saul/Klineman', team2: 'Beckett/Sean', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '7', team1: 'Will/Lesinski', team2: 'Meretsky/Arizpe', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '8', team1: 'Isaac/Hamlin', team2: 'Truman/Jeb', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '9', team1: 'Jews', team2: 'Harrison/Ellis', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '10', team1: 'Tal/Hakan', team2: 'Nate/Matthew', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '11', team1: 'NarcChuckBerk', team2: 'Jaisal/Nico', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '12', team1: 'Ryan/Domingo', team2: 'Kishan/Leo', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '13', team1: 'Zach/David', team2: 'Dominic/Pratham', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '14', team1: 'BMa/Bola', team2: 'Titty/Saahil', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '15', team1: 'Max/Stadt', team2: 'Trussler/Gomez', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '16', team1: 'Pashby/Cox', team2: 'Lanier/Stein', score1: 0, score2: 0, status: 'upcoming' },
+];
+interface MatchupCardProps {
+  matchup: WeekMatchup;
+  onUpdate: (id: string, updates: Partial<WeekMatchup>) => void;
+  isCommissioner: boolean;
+  index: number;
+}
+
+function MatchupCard({ matchup, onUpdate, isCommissioner, index }: MatchupCardProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editScore1, setEditScore1] = useState(matchup.score1.toString());
+  const [editScore2, setEditScore2] = useState(matchup.score2.toString());
+  const [editStatus, setEditStatus] = useState(matchup.status);
+
+  const isLive = matchup.status === 'live';
+  const isFinal = matchup.status === 'final';
+  const isUpcoming = matchup.status === 'upcoming';
+
+  const team1Winning = matchup.score1 > matchup.score2;
+  const team2Winning = matchup.score2 > matchup.score1;
+
+  const handleSave = () => {
+    onUpdate(matchup.id, {
+      score1: parseInt(editScore1) || 0,
+      score2: parseInt(editScore2) || 0,
+      status: editStatus,
+    });
+    setIsEditing(false);
+  };
+
+  const handleEdit = () => {
+    setEditScore1(matchup.score1.toString());
+    setEditScore2(matchup.score2.toString());
+    setEditStatus(matchup.status);
+    setIsEditing(true);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.03 }}
+      whileHover={{ y: -4, boxShadow: '0 10px 40px -10px hsl(267 52% 34% / 0.3)' }}
+      className={cn(
+        'glass rounded-xl p-5 transition-all duration-300',
+        isLive && 'border-live/50 glow-primary'
+      )}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-xs text-muted-foreground">Match {matchup.id}</span>
+        <div className="flex items-center gap-2">
+          {isLive && (
+            <motion.div
+              className="flex items-center gap-1.5"
+              animate={{ opacity: [1, 0.5, 1] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+            >
+              <Circle className="w-2 h-2 fill-live text-live" />
+              <span className="text-xs font-bold text-live">LIVE</span>
+            </motion.div>
+          )}
+          {isFinal && (
+            <span className="text-xs font-medium text-muted-foreground">FINAL</span>
+          )}
+          {isUpcoming && (
+            <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-gold/20 text-gold border border-gold/30">
+              Pending
+            </span>
+          )}
+          {isCommissioner && (
+            <Button variant="ghost" size="icon" className="h-6 w-6 ml-1" onClick={handleEdit}>
+              <Pencil className="w-3 h-3" />
+            </Button>
+          )}
+        </div>
+      </div>
+      {/* Matchup Display */}
+      {isUpcoming && !isEditing ? (
+        <div className="text-center py-3">
+          <span className="font-medium">{matchup.team1}</span>
+          <span className="mx-3 text-muted-foreground">vs</span>
+          <span className="font-medium">{matchup.team2}</span>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {/* Team 1 */}
+          <div className={cn(
+            'flex items-center justify-between p-3 rounded-lg transition-colors',
+            isFinal && team1Winning && 'bg-success/10 border border-success/30'
+          )}>
+            <span className={cn(
+              'font-medium text-sm',
+              isFinal && team1Winning && 'text-success'
+            )}>
+              {matchup.team1}
+            </span>
+            {isEditing ? (
+              <Input
+                type="number"
+                min="0"
+                max="2"
+                value={editScore1}
+                onChange={(e) => setEditScore1(e.target.value)}
+                className="w-14 h-7 text-center text-sm"
+              />
+            ) : (
+              <span className={cn(
+                'text-xl font-bold tabular-nums',
+                isFinal && team1Winning && 'text-success',
+                isLive && 'animate-pulse-glow'
+              )}>
+                {matchup.score1}
+              </span>
+            )}
+          </div>
+
+          {/* VS Divider */}
+          <div className="flex items-center justify-center">
+            <div className="flex-1 h-px bg-border/50" />
+            <span className="px-3 text-xs font-bold text-muted-foreground">
+              {isLive ? 'SERIES' : isFinal ? 'FINAL' : 'VS'}
+            </span>
+            <div className="flex-1 h-px bg-border/50" />
+          </div>
+
+          {/* Team 2 */}
+          <div className={cn(
+            'flex items-center justify-between p-3 rounded-lg transition-colors',
+            isFinal && team2Winning && 'bg-success/10 border border-success/30'
+          )}>
+            <span className={cn(
+              'font-medium text-sm',
+              isFinal && team2Winning && 'text-success'
+            )}>
+              {matchup.team2}
+            </span>
+            {isEditing ? (
+              <Input
+                type="number"
+                min="0"
+                max="2"
+                value={editScore2}
+                onChange={(e) => setEditScore2(e.target.value)}
+                className="w-14 h-7 text-center text-sm"
+              />
+            ) : (
+              <span className={cn(
+                'text-xl font-bold tabular-nums',
+                isFinal && team2Winning && 'text-success',
+                isLive && 'animate-pulse-glow'
+              )}>
+                {matchup.score2}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+      {/* Editing Controls */}
+      {isEditing && (
+        <div className="mt-4 space-y-3">
+          <Select value={editStatus} onValueChange={(v) => setEditStatus(v as 'upcoming' | 'live' | 'final')}>
+            <SelectTrigger className="w-full h-8 text-sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="upcoming">Pending</SelectItem>
+              <SelectItem value="live">Live</SelectItem>
+              <SelectItem value="final">Final</SelectItem>
+            </SelectContent>
+          </Select>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={handleSave} className="flex-1 h-8 text-sm">Save</Button>
+            <Button size="sm" variant="outline" onClick={() => setIsEditing(false)} className="flex-1 h-8 text-sm">Cancel</Button>
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+}
 
 export default function ThisWeek() {
+  const { isCommissioner } = useDPL();
+  const [matchups, setMatchups] = useState<WeekMatchup[]>(initialMatchups);
+
+  const handleUpdateMatchup = (id: string, updates: Partial<WeekMatchup>) => {
+    setMatchups(prev => prev.map(m => m.id === id ? { ...m, ...updates } : m));
+  };
+
+  const liveCount = matchups.filter(m => m.status === 'live').length;
+  const finalCount = matchups.filter(m => m.status === 'final').length;
+  const upcomingCount = matchups.filter(m => m.status === 'upcoming').length;
+
   return (
     <div className="min-h-screen pt-24 pb-12">
       <AnimatedBackground />
 
       <div className="container mx-auto px-4 max-w-7xl">
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col items-center justify-center min-h-[60vh]"
+          className="mb-8"
         >
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            <span className="text-gradient">This Week</span>
+          <h1 className="text-4xl md:text-5xl font-bold mb-2">
+            <span className="text-gradient">Week 1</span>
           </h1>
-          <p className="text-xl text-muted-foreground">To be updated shortly</p>
+          <div className="flex flex-wrap items-center gap-4 text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <Calendar className="w-4 h-4" />
+              <span>January 20 - 27, 2026</span>
+            </div>
+            <div className="flex items-center gap-4 text-sm">
+              <span className="px-2 py-0.5 rounded-full bg-gold/20 text-gold">{upcomingCount} Pending</span>
+              {liveCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-live/20 text-live">{liveCount} Live</span>
+              )}
+              {finalCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-muted/20 text-muted-foreground">{finalCount} Final</span>
+              )}
+            </div>
+          </div>
+          {isCommissioner && (
+            <p className="mt-3 text-sm text-primary">Commissioner mode: Click the pencil icon to edit matchups</p>
+          )}
+        </motion.div>
+        {/* Matchups Grid */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.1 }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+        >
+          {matchups.map((matchup, index) => (
+            <MatchupCard
+              key={matchup.id}
+              matchup={matchup}
+              onUpdate={handleUpdateMatchup}
+              isCommissioner={isCommissioner}
+              index={index}
+            />
+          ))}
+        </motion.div>
+
+        {/* Footer info */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="mt-12 text-center text-muted-foreground text-sm"
+        >
+          <p>16 matchups - Best of 3 series format</p>
         </motion.div>
       </div>
     </div>

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode, useMe
 import { Team, Matchup, RankingEntry, Bet, Promo, WeeklyLine, LeyjEntry } from '@/lib/types';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription';
+import { useGoogleSheetData } from '@/hooks/useGoogleSheet';
 import {
   useTeams, useUpdateTeam, useAddTeam, useDeleteTeam,
   useMatchups, useUpdateMatchup, useAddMatchup, useDeleteMatchup,
@@ -80,6 +81,10 @@ export function DPLProvider({ children }: { children: ReactNode }) {
 
   useRealtimeSubscription();
 
+  // Google Sheets data (primary source)
+  const googleSheetData = useGoogleSheetData();
+
+  // Supabase data (fallback/backup)
   const teamsQuery = useTeams();
   const matchupsQuery = useMatchups();
   const rankingsQuery = useRankings();
@@ -113,11 +118,12 @@ export function DPLProvider({ children }: { children: ReactNode }) {
   const updateAppConfigMutation = useUpdateAppConfig();
   const addWeekArchiveMutation = useAddWeekArchive();
 
-  const isLoading = teamsQuery.isLoading || matchupsQuery.isLoading || rankingsQuery.isLoading ||
+  const isLoading = googleSheetData.isLoading || teamsQuery.isLoading || matchupsQuery.isLoading || rankingsQuery.isLoading ||
     betsQuery.isLoading || promosQuery.isLoading || weeklyLinesQuery.isLoading ||
     leyjEntriesQuery.isLoading || appConfigQuery.isLoading;
 
-  const error = teamsQuery.error || matchupsQuery.error || rankingsQuery.error ||
+  // Only show error if both Google Sheets AND Supabase fail
+  const error = (googleSheetData.error && teamsQuery.error) ? googleSheetData.error :
     betsQuery.error || promosQuery.error || weeklyLinesQuery.error ||
     leyjEntriesQuery.error || appConfigQuery.error;
 
@@ -135,16 +141,33 @@ export function DPLProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle('dark', newTheme === 'dark');
   }, [theme]);
 
-  const teams = teamsQuery.data || [];
-  const matchups = matchupsQuery.data || [];
-  const rankings = rankingsQuery.data || [];
+  // Prioritize Google Sheets data, fall back to Supabase
+  const teams = googleSheetData.isSheetDataAvailable
+    ? googleSheetData.teams
+    : (teamsQuery.data || []);
+  const matchups = googleSheetData.isSheetDataAvailable && googleSheetData.matchups.length > 0
+    ? googleSheetData.matchups
+    : (matchupsQuery.data || []);
+  const rankings = googleSheetData.isSheetDataAvailable && googleSheetData.rankings.length > 0
+    ? googleSheetData.rankings
+    : (rankingsQuery.data || []);
+
+  // These remain from Supabase (not in Google Sheet yet)
   const bets = betsQuery.data || [];
   const promos = promosQuery.data || [];
   const weeklyLines = weeklyLinesQuery.data || [];
   const leyjEntries = leyjEntriesQuery.data || [];
-  const currentWeek = appConfigQuery.data?.currentWeek || 1;
-  const weekDateRange = appConfigQuery.data?.weekDateRange || 'January 5-12, 2026';
-  const isPlayoffs = appConfigQuery.data?.isPlayoffs || false;
+
+  // Config: prefer Google Sheet, fall back to Supabase
+  const currentWeek = googleSheetData.isSheetDataAvailable
+    ? googleSheetData.config.currentWeek
+    : (appConfigQuery.data?.currentWeek || 1);
+  const weekDateRange = googleSheetData.isSheetDataAvailable
+    ? googleSheetData.config.weekDateRange
+    : (appConfigQuery.data?.weekDateRange || 'January 5-12, 2026');
+  const isPlayoffs = googleSheetData.isSheetDataAvailable
+    ? googleSheetData.config.isPlayoffs
+    : (appConfigQuery.data?.isPlayoffs || false);
   const groupNames = appConfigQuery.data?.groupNames || ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
   const weekArchive = useMemo(() => {
