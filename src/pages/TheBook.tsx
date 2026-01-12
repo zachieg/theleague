@@ -14,46 +14,178 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
-import { AlertCircle, Plus, Pencil, Trash2, Sparkles, TrendingUp, Check, X } from 'lucide-react';
+import { AlertCircle, Plus, Pencil, Trash2, Sparkles, TrendingUp, Check, X, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 const BOOK_ANNOUNCEMENT_KEY = 'dpl_book_announcement';
+const BOOK_FUTURES_KEY = 'dpl_book_futures';
 
-// Hardcoded futures data - separate from power rankings
-const FUTURES_DATA = [
-  { team: "Gayer / Kamenetz D", odds: -125 },
-  { team: "Tateosian / Zoller", odds: 140 },
-  { team: "Laitinen / Lesinski", odds: 145 },
-  { team: "Harkavy / Zuckerman", odds: 145 },
-  { team: "Garon / Rosenstadt", odds: 230 },
-  { team: "Hoag / Zukerman", odds: 240 },
-  { team: "Berkowitz / Lambert", odds: 250 },
-  { team: "Prabhu / Levitt", odds: 260 },
-  { team: "Teitelbaum / Chunduri", odds: 350 },
-  { team: "Khabie / Necheles", odds: 350 },
-  { team: "Kruger / Hamlin", odds: 350 },
-  { team: "Stiefel / Sheward", odds: 400 },
-  { team: "Hofmann / Kotain", odds: 450 },
-  { team: "Pashby / Cox", odds: 450 },
-  { team: "Trussler / Gomez", odds: 600 },
-  { team: "Merestsky / Arizpe", odds: 650 },
-  { team: "Londono / Harrison", odds: 700 },
-  { team: "Kulish / Kamenetz", odds: 750 },
-  { team: "Aizenberg / Mahmutogluu", odds: 800 },
-  { team: "Roth / Fardon", odds: 850 },
-  { team: "Toulouse / Contreras", odds: 850 },
-  { team: "Truman / Scipio Del Campo", odds: 850 },
-  { team: "Okada / Boccuzzi", odds: 850 },
-  { team: "Berman / Smith", odds: 900 },
-  { team: "Bryner / Pramer", odds: 900 },
-  { team: "Hartig / Jeng", odds: 1000 },
-  { team: "Lanier / Stein", odds: 1000 },
-  { team: "Kalapatapu / Bers", odds: 1200 },
-  { team: "Malhotra / Weller", odds: 1250 },
-  { team: "Ma / Eros", odds: 1450 },
-  { team: "Rosenstock / Benarroch", odds: 1750 },
-  { team: "Bazer / Klineman", odds: 1750 },
+interface FuturesEntry {
+  id: string;
+  team: string;
+  odds: number;
+}
+
+// Default futures data - separate from power rankings
+const DEFAULT_FUTURES_DATA: FuturesEntry[] = [
+  { id: '1', team: "Gayer / Kamenetz D", odds: -125 },
+  { id: '2', team: "Tateosian / Zoller", odds: 140 },
+  { id: '3', team: "Laitinen / Lesinski", odds: 145 },
+  { id: '4', team: "Harkavy / Zuckerman", odds: 145 },
+  { id: '5', team: "Garon / Rosenstadt", odds: 230 },
+  { id: '6', team: "Hoag / Zukerman", odds: 240 },
+  { id: '7', team: "Berkowitz / Lambert", odds: 250 },
+  { id: '8', team: "Prabhu / Levitt", odds: 260 },
+  { id: '9', team: "Teitelbaum / Chunduri", odds: 350 },
+  { id: '10', team: "Khabie / Necheles", odds: 350 },
+  { id: '11', team: "Kruger / Hamlin", odds: 350 },
+  { id: '12', team: "Stiefel / Sheward", odds: 400 },
+  { id: '13', team: "Hofmann / Kotain", odds: 450 },
+  { id: '14', team: "Pashby / Cox", odds: 450 },
+  { id: '15', team: "Trussler / Gomez", odds: 600 },
+  { id: '16', team: "Merestsky / Arizpe", odds: 650 },
+  { id: '17', team: "Londono / Harrison", odds: 700 },
+  { id: '18', team: "Kulish / Kamenetz", odds: 750 },
+  { id: '19', team: "Aizenberg / Mahmutogluu", odds: 800 },
+  { id: '20', team: "Roth / Fardon", odds: 850 },
+  { id: '21', team: "Toulouse / Contreras", odds: 850 },
+  { id: '22', team: "Truman / Scipio Del Campo", odds: 850 },
+  { id: '23', team: "Okada / Boccuzzi", odds: 850 },
+  { id: '24', team: "Berman / Smith", odds: 900 },
+  { id: '25', team: "Bryner / Pramer", odds: 900 },
+  { id: '26', team: "Hartig / Jeng", odds: 1000 },
+  { id: '27', team: "Lanier / Stein", odds: 1000 },
+  { id: '28', team: "Kalapatapu / Bers", odds: 1200 },
+  { id: '29', team: "Malhotra / Weller", odds: 1250 },
+  { id: '30', team: "Ma / Eros", odds: 1450 },
+  { id: '31', team: "Rosenstock / Benarroch", odds: 1750 },
+  { id: '32', team: "Bazer / Klineman", odds: 1750 },
 ];
+
+// Sortable row component for futures
+interface SortableFuturesRowProps {
+  entry: FuturesEntry;
+  index: number;
+  isCommissioner: boolean;
+  editingFutures: { id: string; field: 'team' | 'odds' } | null;
+  editValue: string;
+  setEditValue: (v: string) => void;
+  onStartEdit: (id: string, field: 'team' | 'odds', value: string) => void;
+  onSaveEdit: (id: string, field: 'team' | 'odds') => void;
+  onCancelEdit: () => void;
+}
+
+function SortableFuturesRow({
+  entry, index, isCommissioner, editingFutures, editValue,
+  setEditValue, onStartEdit, onSaveEdit, onCancelEdit
+}: SortableFuturesRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: entry.id, disabled: !isCommissioner });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : undefined,
+    opacity: isDragging ? 0.8 : 1,
+  };
+
+  return (
+    <TableRow
+      ref={setNodeRef}
+      style={style}
+      className={cn("hover:bg-primary/5", isDragging && "bg-primary/10")}
+    >
+      {isCommissioner && (
+        <TableCell className="w-8 p-2">
+          <div
+            {...attributes}
+            {...listeners}
+            className="cursor-grab active:cursor-grabbing p-1 text-muted-foreground hover:text-foreground"
+          >
+            <GripVertical className="w-4 h-4" />
+          </div>
+        </TableCell>
+      )}
+      <TableCell className="font-mono text-muted-foreground w-12">{index + 1}</TableCell>
+      <TableCell className="font-medium">
+        {isCommissioner && editingFutures?.id === entry.id && editingFutures.field === 'team' ? (
+          <div className="flex items-center gap-2">
+            <Input
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              className="h-8"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') onSaveEdit(entry.id, 'team');
+                if (e.key === 'Escape') onCancelEdit();
+              }}
+              autoFocus
+            />
+            <Button size="sm" className="h-8" onClick={() => onSaveEdit(entry.id, 'team')}>
+              <Check className="w-4 h-4" />
+            </Button>
+          </div>
+        ) : (
+          <span
+            className={cn(isCommissioner && "cursor-pointer hover:text-primary")}
+            onClick={() => isCommissioner && onStartEdit(entry.id, 'team', entry.team)}
+          >
+            {entry.team}
+          </span>
+        )}
+      </TableCell>
+      <TableCell className="text-right">
+        {isCommissioner && editingFutures?.id === entry.id && editingFutures.field === 'odds' ? (
+          <div className="flex items-center justify-end gap-2">
+            <Input
+              type="number"
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              className="w-24 h-8 text-right"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') onSaveEdit(entry.id, 'odds');
+                if (e.key === 'Escape') onCancelEdit();
+              }}
+              autoFocus
+            />
+            <Button size="sm" className="h-8" onClick={() => onSaveEdit(entry.id, 'odds')}>
+              <Check className="w-4 h-4" />
+            </Button>
+          </div>
+        ) : (
+          <span
+            className={cn(isCommissioner && "cursor-pointer hover:text-primary")}
+            onClick={() => isCommissioner && onStartEdit(entry.id, 'odds', entry.odds.toString())}
+          >
+            <OddsDisplay odds={entry.odds} size="sm" />
+          </span>
+        )}
+      </TableCell>
+    </TableRow>
+  );
+}
 
 export default function TheBook() {
   const { 
@@ -75,11 +207,71 @@ export default function TheBook() {
   const [announcement, setAnnouncement] = useState('');
   const [isEditingAnnouncement, setIsEditingAnnouncement] = useState(false);
   const [announcementDraft, setAnnouncementDraft] = useState('');
+  const [futuresData, setFuturesData] = useState<FuturesEntry[]>(DEFAULT_FUTURES_DATA);
+  const [editingFutures, setEditingFutures] = useState<{ id: string; field: 'team' | 'odds' } | null>(null);
+  const [futuresEditValue, setFuturesEditValue] = useState('');
+
+  // Dnd-kit sensors for futures drag and drop
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
 
   useEffect(() => {
     const saved = localStorage.getItem(BOOK_ANNOUNCEMENT_KEY);
     if (saved) setAnnouncement(saved);
+
+    const savedFutures = localStorage.getItem(BOOK_FUTURES_KEY);
+    if (savedFutures) {
+      try {
+        setFuturesData(JSON.parse(savedFutures));
+      } catch (e) {
+        // Use defaults if parse fails
+      }
+    }
   }, []);
+
+  // Save futures to localStorage whenever it changes
+  const saveFutures = (data: FuturesEntry[]) => {
+    setFuturesData(data);
+    localStorage.setItem(BOOK_FUTURES_KEY, JSON.stringify(data));
+  };
+
+  // Handle futures drag end
+  const handleFuturesDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      const oldIndex = futuresData.findIndex(f => f.id === active.id);
+      const newIndex = futuresData.findIndex(f => f.id === over.id);
+      const newData = arrayMove(futuresData, oldIndex, newIndex);
+      saveFutures(newData);
+    }
+  };
+
+  // Handle futures edit
+  const handleStartFuturesEdit = (id: string, field: 'team' | 'odds', value: string) => {
+    setEditingFutures({ id, field });
+    setFuturesEditValue(value);
+  };
+
+  const handleSaveFuturesEdit = (id: string, field: 'team' | 'odds') => {
+    const newData = futuresData.map(f => {
+      if (f.id === id) {
+        if (field === 'team') {
+          return { ...f, team: futuresEditValue };
+        } else {
+          return { ...f, odds: parseInt(futuresEditValue) || 0 };
+        }
+      }
+      return f;
+    });
+    saveFutures(newData);
+    setEditingFutures(null);
+  };
+
+  const handleCancelFuturesEdit = () => {
+    setEditingFutures(null);
+  };
 
   const filteredBets = bets.filter(b => {
     if (filterBetStatus === 'all') return true;
@@ -264,28 +456,39 @@ export default function TheBook() {
               <div className="p-4 border-b border-border/50 flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-primary" />
                 <h2 className="text-xl font-bold">Championship Futures</h2>
+                {isCommissioner && <span className="text-xs text-muted-foreground ml-2">(drag to reorder, click to edit)</span>}
               </div>
               <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-12">#</TableHead>
-                      <TableHead>Team</TableHead>
-                      <TableHead className="text-right">Odds</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {FUTURES_DATA.map((entry, idx) => (
-                      <TableRow key={entry.team} className="hover:bg-primary/5">
-                        <TableCell className="font-mono text-muted-foreground">{idx + 1}</TableCell>
-                        <TableCell className="font-medium">{entry.team}</TableCell>
-                        <TableCell className="text-right">
-                          <OddsDisplay odds={entry.odds} size="sm" />
-                        </TableCell>
+                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleFuturesDragEnd}>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        {isCommissioner && <TableHead className="w-8"></TableHead>}
+                        <TableHead className="w-12">#</TableHead>
+                        <TableHead>Team</TableHead>
+                        <TableHead className="text-right">Odds</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <SortableContext items={futuresData.map(f => f.id)} strategy={verticalListSortingStrategy}>
+                      <TableBody>
+                        {futuresData.map((entry, idx) => (
+                          <SortableFuturesRow
+                            key={entry.id}
+                            entry={entry}
+                            index={idx}
+                            isCommissioner={isCommissioner}
+                            editingFutures={editingFutures}
+                            editValue={futuresEditValue}
+                            setEditValue={setFuturesEditValue}
+                            onStartEdit={handleStartFuturesEdit}
+                            onSaveEdit={handleSaveFuturesEdit}
+                            onCancelEdit={handleCancelFuturesEdit}
+                          />
+                        ))}
+                      </TableBody>
+                    </SortableContext>
+                  </Table>
+                </DndContext>
               </div>
             </motion.div>
           </TabsContent>
