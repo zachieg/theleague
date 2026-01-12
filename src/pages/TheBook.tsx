@@ -36,6 +36,36 @@ import { CSS } from '@dnd-kit/utilities';
 
 const BOOK_ANNOUNCEMENT_KEY = 'dpl_book_announcement';
 const BOOK_FUTURES_KEY = 'dpl_book_futures';
+const BOOK_WEEKLY_LINES_KEY = 'dpl_book_weekly_lines';
+
+interface WeeklyLineEntry {
+  id: string;
+  team1: string;
+  team2: string;
+  team1Odds: string;
+  team2Odds: string;
+}
+
+const DEFAULT_WEEKLY_LINES: WeeklyLineEntry[] = [
+  { id: '1', team1: 'Somolly Zukerman', team2: 'Roth/Fardon', team1Odds: '', team2Odds: '' },
+  { id: '2', team1: 'BK/Ape', team2: 'Austin/Fran', team1Odds: '', team2Odds: '' },
+  { id: '3', team1: 'Saif/Stevo', team2: 'Londono/Devan', team1Odds: '', team2Odds: '' },
+  { id: '4', team1: 'Adi/Bena', team2: 'Niklas/Rohin', team1Odds: '', team2Odds: '' },
+  { id: '5', team1: "Bl'cracka", team2: 'Stiefel/Sheward', team1Odds: '', team2Odds: '' },
+  { id: '6', team1: 'Saul/Klineman', team2: 'Beckett/Sean', team1Odds: '', team2Odds: '' },
+  { id: '7', team1: 'Will/Lesinski', team2: 'Meretsky/Arizpe', team1Odds: '', team2Odds: '' },
+  { id: '8', team1: 'Isaac/Hamlin', team2: 'Truman/Jeb', team1Odds: '', team2Odds: '' },
+  { id: '9', team1: 'Jews', team2: 'Harrison/Ellis', team1Odds: '', team2Odds: '' },
+  { id: '10', team1: 'Tal/Hakan', team2: 'Nate/Matthew', team1Odds: '', team2Odds: '' },
+  { id: '11', team1: 'NarcChuckBerk', team2: 'Jaisal/Nico', team1Odds: '', team2Odds: '' },
+  { id: '12', team1: 'Ryan/Domingo', team2: 'Kishan/Leo', team1Odds: '', team2Odds: '' },
+  { id: '13', team1: 'Zach/David', team2: 'Dominic/Pratham', team1Odds: '', team2Odds: '' },
+  { id: '14', team1: 'BMa/Bola', team2: 'Titty/Saahil', team1Odds: '', team2Odds: '' },
+  { id: '15', team1: 'Max/Stadt', team2: 'Trussler/Gomez', team1Odds: '', team2Odds: '' },
+  { id: '16', team1: 'Pashby/Cox', team2: 'Lanier/Stein', team1Odds: '', team2Odds: '' },
+];
+
+
 
 interface FuturesEntry {
   id: string;
@@ -210,6 +240,9 @@ export default function TheBook() {
   const [futuresData, setFuturesData] = useState<FuturesEntry[]>(DEFAULT_FUTURES_DATA);
   const [editingFutures, setEditingFutures] = useState<{ id: string; field: 'team' | 'odds' } | null>(null);
   const [futuresEditValue, setFuturesEditValue] = useState('');
+  const [weeklyLinesData, setWeeklyLinesData] = useState<WeeklyLineEntry[]>(DEFAULT_WEEKLY_LINES);
+  const [editingWeeklyLine, setEditingWeeklyLine] = useState<{ id: string; field: 'team1Odds' | 'team2Odds' } | null>(null);
+  const [weeklyLineEditValue, setWeeklyLineEditValue] = useState('');
 
   // Dnd-kit sensors for futures drag and drop
   const sensors = useSensors(
@@ -229,7 +262,43 @@ export default function TheBook() {
         // Use defaults if parse fails
       }
     }
+    const savedWeeklyLines = localStorage.getItem(BOOK_WEEKLY_LINES_KEY);
+    if (savedWeeklyLines) {
+      try {
+        setWeeklyLinesData(JSON.parse(savedWeeklyLines));
+      } catch (e) {
+        // Use defaults if parse fails
+      }
+    }
   }, []);
+
+  // Save weekly lines to localStorage
+  const saveWeeklyLines = (data: WeeklyLineEntry[]) => {
+    setWeeklyLinesData(data);
+    localStorage.setItem(BOOK_WEEKLY_LINES_KEY, JSON.stringify(data));
+  };
+
+  // Handle weekly line edit
+  const handleStartWeeklyLineEdit = (id: string, field: 'team1Odds' | 'team2Odds', value: string) => {
+    setEditingWeeklyLine({ id, field });
+    setWeeklyLineEditValue(value);
+  };
+
+  const handleSaveWeeklyLineEdit = (id: string, field: 'team1Odds' | 'team2Odds') => {
+    const newData = weeklyLinesData.map(line => {
+      if (line.id === id) {
+        return { ...line, [field]: weeklyLineEditValue };
+      }
+      return line;
+    });
+    saveWeeklyLines(newData);
+    setEditingWeeklyLine(null);
+    showSaved(`weekly-${id}-${field}`);
+  };
+
+  const handleCancelWeeklyLineEdit = () => {
+    setEditingWeeklyLine(null);
+  };
 
   // Save futures to localStorage whenever it changes
   const saveFutures = (data: FuturesEntry[]) => {
@@ -498,9 +567,99 @@ export default function TheBook() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="glass rounded-xl p-12 text-center"
+              className="glass rounded-xl overflow-hidden"
             >
-              <p className="text-xl text-muted-foreground">To be updated shortly</p>
+              <div className="p-4 border-b border-border/50 flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-primary" />
+                <h2 className="text-xl font-bold">Week 1 Lines</h2>
+                {isCommissioner && <span className="text-xs text-muted-foreground ml-2">(click odds to edit)</span>}
+              </div>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-12">#</TableHead>
+                      <TableHead>Team 1</TableHead>
+                      <TableHead className="text-center w-24">Odds</TableHead>
+                      <TableHead className="text-center w-16">vs</TableHead>
+                      <TableHead className="text-center w-24">Odds</TableHead>
+                      <TableHead>Team 2</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {weeklyLinesData.map((line, idx) => (
+                      <TableRow key={line.id} className="hover:bg-primary/5">
+                        <TableCell className="font-mono text-muted-foreground">{idx + 1}</TableCell>
+                        <TableCell className="font-medium">{line.team1}</TableCell>
+                        <TableCell className="text-center">
+                          {isCommissioner && editingWeeklyLine?.id === line.id && editingWeeklyLine.field === 'team1Odds' ? (
+                            <div className="flex items-center gap-1 justify-center">
+                              <Input
+                                value={weeklyLineEditValue}
+                                onChange={(e) => setWeeklyLineEditValue(e.target.value)}
+                                className="w-20 h-8 text-center"
+                                placeholder="+100"
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') handleSaveWeeklyLineEdit(line.id, 'team1Odds');
+                                  if (e.key === 'Escape') handleCancelWeeklyLineEdit();
+                                }}
+                                autoFocus
+                              />
+                              <Button size="sm" className="h-8 px-2" onClick={() => handleSaveWeeklyLineEdit(line.id, 'team1Odds')}>
+                                <Check className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          ) : (
+                            <span
+                              className={cn(
+                                "font-mono",
+                                line.team1Odds ? (line.team1Odds.startsWith('-') ? 'text-destructive' : 'text-success') : 'text-muted-foreground',
+                                isCommissioner && "cursor-pointer hover:text-primary"
+                              )}
+                              onClick={() => isCommissioner && handleStartWeeklyLineEdit(line.id, 'team1Odds', line.team1Odds)}
+                            >
+                              {line.team1Odds || '—'}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-center text-muted-foreground text-xs">vs</TableCell>
+                        <TableCell className="text-center">
+                          {isCommissioner && editingWeeklyLine?.id === line.id && editingWeeklyLine.field === 'team2Odds' ? (
+                            <div className="flex items-center gap-1 justify-center">
+                              <Input
+                                value={weeklyLineEditValue}
+                                onChange={(e) => setWeeklyLineEditValue(e.target.value)}
+                                className="w-20 h-8 text-center"
+                                placeholder="+100"
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') handleSaveWeeklyLineEdit(line.id, 'team2Odds');
+                                  if (e.key === 'Escape') handleCancelWeeklyLineEdit();
+                                }}
+                                autoFocus
+                              />
+                              <Button size="sm" className="h-8 px-2" onClick={() => handleSaveWeeklyLineEdit(line.id, 'team2Odds')}>
+                                <Check className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          ) : (
+                            <span
+                              className={cn(
+                                "font-mono",
+                                line.team2Odds ? (line.team2Odds.startsWith('-') ? 'text-destructive' : 'text-success') : 'text-muted-foreground',
+                                isCommissioner && "cursor-pointer hover:text-primary"
+                              )}
+                              onClick={() => isCommissioner && handleStartWeeklyLineEdit(line.id, 'team2Odds', line.team2Odds)}
+                            >
+                              {line.team2Odds || '—'}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="font-medium">{line.team2}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             </motion.div>
           </TabsContent>
 
