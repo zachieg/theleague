@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useDPL } from '@/context/DPLContext';
 import AnimatedBackground from '@/components/AnimatedBackground';
 import { cn } from '@/lib/utils';
-import { Circle, Pencil, Calendar } from 'lucide-react';
+import { Circle, Pencil, Calendar, MapPin, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -15,6 +15,8 @@ interface WeekMatchup {
   score1: number;
   score2: number;
   status: 'upcoming' | 'live' | 'final';
+  time?: string;
+  location?: string;
 }
 
 const initialMatchups: WeekMatchup[] = [
@@ -47,6 +49,8 @@ function MatchupCard({ matchup, onUpdate, isCommissioner, index }: MatchupCardPr
   const [editScore1, setEditScore1] = useState(matchup.score1.toString());
   const [editScore2, setEditScore2] = useState(matchup.score2.toString());
   const [editStatus, setEditStatus] = useState(matchup.status);
+  const [editTime, setEditTime] = useState(matchup.time || '');
+  const [editLocation, setEditLocation] = useState(matchup.location || '');
 
   const isLive = matchup.status === 'live';
   const isFinal = matchup.status === 'final';
@@ -60,6 +64,8 @@ function MatchupCard({ matchup, onUpdate, isCommissioner, index }: MatchupCardPr
       score1: parseInt(editScore1) || 0,
       score2: parseInt(editScore2) || 0,
       status: editStatus,
+      time: editTime || undefined,
+      location: editLocation || undefined,
     });
     setIsEditing(false);
   };
@@ -68,6 +74,8 @@ function MatchupCard({ matchup, onUpdate, isCommissioner, index }: MatchupCardPr
     setEditScore1(matchup.score1.toString());
     setEditScore2(matchup.score2.toString());
     setEditStatus(matchup.status);
+    setEditTime(matchup.time || '');
+    setEditLocation(matchup.location || '');
     setIsEditing(true);
   };
 
@@ -84,7 +92,14 @@ function MatchupCard({ matchup, onUpdate, isCommissioner, index }: MatchupCardPr
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
-        <span className="text-xs text-muted-foreground">Match {matchup.id}</span>
+        <div className="flex flex-col">
+          <span className="text-xs text-muted-foreground">Match {matchup.id}</span>
+          {(matchup.time || matchup.location) && (
+            <span className="text-xs text-muted-foreground/70">
+              {matchup.time}{matchup.time && matchup.location ? ' - ' : ''}{matchup.location}
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-2">
           {isLive && (
             <motion.div
@@ -195,6 +210,22 @@ function MatchupCard({ matchup, onUpdate, isCommissioner, index }: MatchupCardPr
       {/* Editing Controls */}
       {isEditing && (
         <div className="mt-4 space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <Input
+              type="text"
+              placeholder="Time (e.g. 7:00 PM)"
+              value={editTime}
+              onChange={(e) => setEditTime(e.target.value)}
+              className="h-8 text-sm"
+            />
+            <Input
+              type="text"
+              placeholder="Location"
+              value={editLocation}
+              onChange={(e) => setEditLocation(e.target.value)}
+              className="h-8 text-sm"
+            />
+          </div>
           <Select value={editStatus} onValueChange={(v) => setEditStatus(v as 'upcoming' | 'live' | 'final')}>
             <SelectTrigger className="w-full h-8 text-sm">
               <SelectValue />
