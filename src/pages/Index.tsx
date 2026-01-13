@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Calendar, Trophy, DollarSign, ChevronDown, Quote, Crown, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AnimatedBackground from '@/components/AnimatedBackground';
+import leaguePic from '@/assets/pic.jpg';
 
 const features = [
   { icon: Calendar, title: 'This Week', description: 'Live scores, matchups, and standings', path: '/this-week' },
@@ -36,15 +37,27 @@ export default function Index() {
           >
             Northwestern ZBT
           </motion.p>
-          <motion.p 
-            initial={{ opacity: 0 }} 
-            animate={{ opacity: 1 }} 
-            transition={{ delay: 0.7 }} 
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.7 }}
             className="mt-2 text-lg md:text-xl text-muted-foreground/70"
           >
             Game of Runs.
           </motion.p>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} className="flex flex-col sm:flex-row gap-4 mt-10 justify-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.8 }}
+            className="mt-8"
+          >
+            <img
+              src={leaguePic}
+              alt="DPL 2026"
+              className="rounded-2xl shadow-2xl max-w-md md:max-w-lg lg:max-w-xl w-full mx-auto border-2 border-primary/20"
+            />
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.0 }} className="flex flex-col sm:flex-row gap-4 mt-10 justify-center">
             <Button asChild size="lg" className="gradient-primary text-lg px-8"><Link to="/this-week">View Matchups</Link></Button>
             <Button asChild variant="outline" size="lg" className="text-lg px-8"><Link to="/rankings">Power Rankings</Link></Button>
           </motion.div>
