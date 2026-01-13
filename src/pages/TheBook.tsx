@@ -38,7 +38,7 @@ import { supabase } from '@/integrations/supabase/client';
 // System config IDs for storing JSON in promos table
 const SYSTEM_FUTURES_ID = '__SYSTEM_FUTURES__';
 const SYSTEM_WEEKLY_LINES_ID = '__SYSTEM_WEEKLY_LINES__';
-
+const BOOK_ANNOUNCEMENT_KEY = 'dpl_book_announcement';
 
 interface WeeklyLineEntry {
   id: string;
@@ -251,26 +251,40 @@ export default function TheBook() {
   );
 
   useEffect(() => {
+    // Load announcement from localStorage
     const saved = localStorage.getItem(BOOK_ANNOUNCEMENT_KEY);
     if (saved) setAnnouncement(saved);
 
-    const savedFutures = localStorage.getItem(BOOK_FUTURES_KEY);
-    if (savedFutures) {
+    // Load futures and weekly lines from Supabase
+    const loadFromSupabase = async () => {
       try {
-        setFuturesData(JSON.parse(savedFutures));
+        const { data: futuresRecord } = await supabase
+          .from('promos')
+          .select('description')
+          .eq('id', SYSTEM_FUTURES_ID)
+          .single();
+        if (futuresRecord?.description) {
+          setFuturesData(JSON.parse(futuresRecord.description));
+        }
       } catch (e) {
-        // Use defaults if parse fails
+        // Use defaults if not found
       }
-    }
-    const savedWeeklyLines = localStorage.getItem(BOOK_WEEKLY_LINES_KEY);
-    if (savedWeeklyLines) {
-      try {
-        setWeeklyLinesData(JSON.parse(savedWeeklyLines));
-      } catch (e) {
-        // Use defaults if parse fails
-      }
-    }
 
+      try {
+        const { data: linesRecord } = await supabase
+          .from('promos')
+          .select('description')
+          .eq('id', SYSTEM_WEEKLY_LINES_ID)
+          .single();
+        if (linesRecord?.description) {
+          setWeeklyLinesData(JSON.parse(linesRecord.description));
+        }
+      } catch (e) {
+        // Use defaults if not found
+      }
+    };
+
+    loadFromSupabase();
   }, []);
 
   // Save weekly lines to Supabase
