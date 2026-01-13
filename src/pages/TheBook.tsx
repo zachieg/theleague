@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
-import { AlertCircle, Plus, Pencil, Trash2, Sparkles, TrendingUp, Check, X, GripVertical } from 'lucide-react';
+import { AlertCircle, Plus, Pencil, Trash2, Sparkles, TrendingUp, Check, X, GripVertical, Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   DndContext,
@@ -46,25 +46,26 @@ interface WeeklyLineEntry {
   team2: string;
   team1Odds: string;
   team2Odds: string;
+  hidden?: boolean;
 }
 
 const DEFAULT_WEEKLY_LINES: WeeklyLineEntry[] = [
-  { id: '1', team1: 'Somolly Zukerman', team2: 'Roth/Fardon', team1Odds: '', team2Odds: '' },
-  { id: '2', team1: 'BK/Ape', team2: 'Austin/Fran', team1Odds: '', team2Odds: '' },
-  { id: '3', team1: 'Saif/Stevo', team2: 'Londono/Devan', team1Odds: '', team2Odds: '' },
-  { id: '4', team1: 'Adi/Bena', team2: 'Niklas/Rohin', team1Odds: '', team2Odds: '' },
-  { id: '5', team1: "Bl'cracka", team2: 'Stiefel/Sheward', team1Odds: '', team2Odds: '' },
-  { id: '6', team1: 'Saul/Klineman', team2: 'Beckett/Sean', team1Odds: '', team2Odds: '' },
-  { id: '7', team1: 'Will/Lesinski', team2: 'Meretsky/Arizpe', team1Odds: '', team2Odds: '' },
-  { id: '8', team1: 'Isaac/Hamlin', team2: 'Truman/Jeb', team1Odds: '', team2Odds: '' },
-  { id: '9', team1: 'Jews', team2: 'Harrison/Ellis', team1Odds: '', team2Odds: '' },
-  { id: '10', team1: 'Tal/Hakan', team2: 'Nate/Matthew', team1Odds: '', team2Odds: '' },
-  { id: '11', team1: 'NarcChuckBerk', team2: 'Jaisal/Nico', team1Odds: '', team2Odds: '' },
-  { id: '12', team1: 'Ryan/Domingo', team2: 'Kishan/Leo', team1Odds: '', team2Odds: '' },
-  { id: '13', team1: 'Zach/David', team2: 'Dominic/Pratham', team1Odds: '', team2Odds: '' },
-  { id: '14', team1: 'BMa/Bola', team2: 'Titty/Saahil', team1Odds: '', team2Odds: '' },
-  { id: '15', team1: 'Max/Stadt', team2: 'Trussler/Gomez', team1Odds: '', team2Odds: '' },
-  { id: '16', team1: 'Pashby/Cox', team2: 'Lanier/Stein', team1Odds: '', team2Odds: '' },
+  { id: '1', team1: 'Somolly Zukerman', team2: 'Roth/Fardon', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '2', team1: 'BK/Ape', team2: 'Austin/Fran', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '3', team1: 'Saif/Stevo', team2: 'Londono/Devan', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '4', team1: 'Adi/Bena', team2: 'Niklas/Rohin', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '5', team1: "Bl'cracka", team2: 'Stiefel/Sheward', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '6', team1: 'Saul/Klineman', team2: 'Beckett/Sean', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '7', team1: 'Will/Lesinski', team2: 'Meretsky/Arizpe', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '8', team1: 'Isaac/Hamlin', team2: 'Truman/Jeb', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '9', team1: 'Jews', team2: 'Harrison/Ellis', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '10', team1: 'Tal/Hakan', team2: 'Nate/Matthew', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '11', team1: 'NarcChuckBerk', team2: 'Jaisal/Nico', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '12', team1: 'Ryan/Domingo', team2: 'Kishan/Leo', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '13', team1: 'Zach/David', team2: 'Dominic/Pratham', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '14', team1: 'BMa/Bola', team2: 'Titty/Saahil', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '15', team1: 'Max/Stadt', team2: 'Trussler/Gomez', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '16', team1: 'Pashby/Cox', team2: 'Lanier/Stein', team1Odds: '', team2Odds: '', hidden: false },
 ];
 
 interface FuturesEntry {
@@ -325,6 +326,24 @@ export default function TheBook() {
   const handleCancelWeeklyLineEdit = () => {
     setEditingWeeklyLine(null);
   };
+
+  // Hide/unhide weekly line matchups
+  const handleHideWeeklyLine = (id: string) => {
+    const newData = weeklyLinesData.map(line =>
+      line.id === id ? { ...line, hidden: true } : line
+    );
+    saveWeeklyLines(newData);
+  };
+
+  const handleUnhideWeeklyLine = (id: string) => {
+    const newData = weeklyLinesData.map(line =>
+      line.id === id ? { ...line, hidden: false } : line
+    );
+    saveWeeklyLines(newData);
+  };
+
+  const visibleWeeklyLines = weeklyLinesData.filter(line => !line.hidden);
+  const hiddenWeeklyLines = weeklyLinesData.filter(line => line.hidden);
 
   // Save futures to Supabase
   const saveFutures = async (data: FuturesEntry[]) => {
@@ -606,10 +625,29 @@ export default function TheBook() {
               animate={{ opacity: 1, y: 0 }}
               className="glass rounded-xl overflow-hidden"
             >
-              <div className="p-4 border-b border-border/50 flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-primary" />
-                <h2 className="text-xl font-bold">Week 1 Lines</h2>
-                {isCommissioner && <span className="text-xs text-muted-foreground ml-2">(click odds to edit)</span>}
+              <div className="p-4 border-b border-border/50 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                  <h2 className="text-xl font-bold">Week 1 Lines</h2>
+                  {isCommissioner && <span className="text-xs text-muted-foreground ml-2">(click odds to edit)</span>}
+                </div>
+                {isCommissioner && hiddenWeeklyLines.length > 0 && (
+                  <Select onValueChange={(id) => handleUnhideWeeklyLine(id)}>
+                    <SelectTrigger className="w-56 h-9">
+                      <div className="flex items-center gap-2">
+                        <Eye className="w-4 h-4" />
+                        <span>Unhide ({hiddenWeeklyLines.length} hidden)</span>
+                      </div>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {hiddenWeeklyLines.map(line => (
+                        <SelectItem key={line.id} value={line.id}>
+                          {line.team1} vs {line.team2}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               </div>
               <div className="overflow-x-auto">
                 <Table>
@@ -621,10 +659,11 @@ export default function TheBook() {
                       <TableHead className="text-center w-16">vs</TableHead>
                       <TableHead className="text-center w-24">Odds</TableHead>
                       <TableHead>Team 2</TableHead>
+                      {isCommissioner && <TableHead className="w-12"></TableHead>}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {weeklyLinesData.map((line, idx) => (
+                    {visibleWeeklyLines.map((line, idx) => (
                       <TableRow key={line.id} className="hover:bg-primary/5">
                         <TableCell className="font-mono text-muted-foreground">{idx + 1}</TableCell>
                         <TableCell className="font-medium">{line.team1}</TableCell>
@@ -692,11 +731,29 @@ export default function TheBook() {
                           )}
                         </TableCell>
                         <TableCell className="font-medium">{line.team2}</TableCell>
+                        {isCommissioner && (
+                          <TableCell>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                              onClick={() => handleHideWeeklyLine(line.id)}
+                              title="Hide this matchup"
+                            >
+                              <EyeOff className="w-4 h-4" />
+                            </Button>
+                          </TableCell>
+                        )}
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               </div>
+              {visibleWeeklyLines.length === 0 && (
+                <div className="text-center py-12 text-muted-foreground">
+                  No visible matchups. {isCommissioner && hiddenWeeklyLines.length > 0 && "Use the dropdown above to unhide matchups."}
+                </div>
+              )}
             </motion.div>
           </TabsContent>
 
