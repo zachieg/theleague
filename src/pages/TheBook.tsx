@@ -33,10 +33,12 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { supabase } from '@/integrations/supabase/client';
 
-const BOOK_ANNOUNCEMENT_KEY = 'dpl_book_announcement';
-const BOOK_FUTURES_KEY = 'dpl_book_futures';
-const BOOK_WEEKLY_LINES_KEY = 'dpl_book_weekly_lines';
+// System config IDs for storing JSON in promos table
+const SYSTEM_FUTURES_ID = '__SYSTEM_FUTURES__';
+const SYSTEM_WEEKLY_LINES_ID = '__SYSTEM_WEEKLY_LINES__';
+
 
 interface WeeklyLineEntry {
   id: string;
@@ -271,10 +273,21 @@ export default function TheBook() {
 
   }, []);
 
-  // Save weekly lines to localStorage
-  const saveWeeklyLines = (data: WeeklyLineEntry[]) => {
+  // Save weekly lines to Supabase
+  const saveWeeklyLines = async (data: WeeklyLineEntry[]) => {
     setWeeklyLinesData(data);
-    localStorage.setItem(BOOK_WEEKLY_LINES_KEY, JSON.stringify(data));
+    try {
+      await supabase
+        .from('promos')
+        .upsert({
+          id: SYSTEM_WEEKLY_LINES_ID,
+          title: 'SYSTEM_CONFIG',
+          description: JSON.stringify(data),
+          active: false,
+        });
+    } catch (e) {
+      console.error('Failed to save weekly lines:', e);
+    }
   };
 
   // Handle weekly line edit
@@ -299,10 +312,21 @@ export default function TheBook() {
     setEditingWeeklyLine(null);
   };
 
-  // Save futures to localStorage whenever it changes
-  const saveFutures = (data: FuturesEntry[]) => {
+  // Save futures to Supabase
+  const saveFutures = async (data: FuturesEntry[]) => {
     setFuturesData(data);
-    localStorage.setItem(BOOK_FUTURES_KEY, JSON.stringify(data));
+    try {
+      await supabase
+        .from('promos')
+        .upsert({
+          id: SYSTEM_FUTURES_ID,
+          title: 'SYSTEM_CONFIG',
+          description: JSON.stringify(data),
+          active: false,
+        });
+    } catch (e) {
+      console.error('Failed to save futures:', e);
+    }
   };
 
   // Handle futures drag end
@@ -346,7 +370,7 @@ export default function TheBook() {
     return b.hit === filterBetStatus;
   });
 
-  const activePromos = promos.filter(p => p.active);
+  const activePromos = promos.filter(p => p.active && !p.id.startsWith('__SYSTEM_'));
 
   const handleAddBet = () => {
     if (newBet.bettor && newBet.description) {
