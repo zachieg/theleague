@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useDPL } from '@/context/DPLContext';
 import AnimatedBackground from '@/components/AnimatedBackground';
@@ -7,6 +7,9 @@ import { Circle, Pencil, Calendar, MapPin, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { supabase } from '@/integrations/supabase/client';
+
+const SYSTEM_THIS_WEEK_ID = '__SYSTEM_THIS_WEEK__';
 
 interface WeekMatchup {
   id: string;
@@ -249,9 +252,55 @@ function MatchupCard({ matchup, onUpdate, isCommissioner, index }: MatchupCardPr
 export default function ThisWeek() {
   const { isCommissioner } = useDPL();
   const [matchups, setMatchups] = useState<WeekMatchup[]>(initialMatchups);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  // Load matchups from Supabase on mount
+  useEffect(() => {
+    const loadMatchups = async () => {
+      try {
+        const { data } = await supabase
+          .from('promos')
+          .select('description')
+          .eq('id', SYSTEM_THIS_WEEK_ID)
+          .single();
+
+        if (data?.description) {
+          const saved = JSON.parse(data.description) as WeekMatchup[];
+          // Merge saved data with initial matchups (in case new matchups were added)
+          const merged = initialMatchups.map(initial => {
+            const saved_matchup = saved.find(s => s.id === initial.id);
+            return saved_matchup ? { ...initial, ...saved_matchup } : initial;
+          });
+          setMatchups(merged);
+        }
+      } catch (e) {
+        console.log('No saved matchups found, using defaults');
+      }
+      setIsLoaded(true);
+    };
+    loadMatchups();
+  }, []);
+
+  // Save matchups to Supabase
+  const saveMatchups = async (data: WeekMatchup[]) => {
+    try {
+      await supabase
+        .from('promos')
+        .upsert({
+          id: SYSTEM_THIS_WEEK_ID,
+          title: 'SYSTEM_CONFIG',
+          description: JSON.stringify(data),
+          active: false,
+        });
+    } catch (e) {
+      console.error('Failed to save matchups:', e);
+    }
+  };
 
   const handleUpdateMatchup = (id: string, updates: Partial<WeekMatchup>) => {
-    setMatchups(prev => prev.map(m => m.id === id ? { ...m, ...updates } : m));
+    const updated = matchups.map(m => m.id === id ? { ...m, ...updates } : m);
+    setMatchups(updated);
+    saveMatchups(updated);
   };
 
   const liveCount = matchups.filter(m => m.status === 'live').length;
