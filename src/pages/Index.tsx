@@ -54,7 +54,7 @@ export default function Index() {
             <img
               src={leaguePic}
               alt="DPL 2026"
-              className="rounded-2xl shadow-2xl max-w-md md:max-w-lg lg:max-w-xl w-full mx-auto border-2 border-primary/20"
+              className="rounded-2xl shadow-2xl max-w-[180px] md:max-w-[220px] w-full mx-auto border-2 border-primary/20"
             />
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.0 }} className="flex flex-col sm:flex-row gap-4 mt-10 justify-center">
