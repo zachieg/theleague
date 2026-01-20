@@ -23,6 +23,19 @@ export interface WeekData {
   isArchived: boolean;
 }
 
+export interface StandingsTeam {
+  id: string;
+  name: string;
+  wins: string;
+  losses: string;
+  seriesScore: string;
+}
+
+export interface StandingsGroup {
+  name: string;
+  teams: StandingsTeam[];
+}
+
 interface DPLContextType {
   isLoading: boolean;
   error: Error | null;
@@ -70,14 +83,19 @@ interface DPLContextType {
   updateGroupName: (oldName: string, newName: string) => void;
   getGroupNames: () => string[];
   getTeamById: (id: string) => Team | undefined;
+  standingsData: StandingsGroup[];
+  getSeriesScoreForTeam: (team: Team) => string | null;
 }
 
 const DPLContext = createContext<DPLContextType | undefined>(undefined);
 const THEME_KEY = 'dpl_theme';
 
+const SYSTEM_STANDINGS_DATA_ID = '__SYSTEM_STANDINGS_DATA__';
+
 export function DPLProvider({ children }: { children: ReactNode }) {
   const { isCommissioner, login, logout } = useAuth();
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [standingsData, setStandingsData] = useState<StandingsGroup[]>([]);
 
   useRealtimeSubscription();
 
@@ -134,6 +152,49 @@ export function DPLProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle('dark', preferredTheme === 'dark');
   }, []);
 
+  // Load standings data from Supabase
+  useEffect(() => {
+    const loadStandingsData = async () => {
+      try {
+        const { data } = await supabase
+          .from('promos')
+          .select('description')
+          .eq('id', SYSTEM_STANDINGS_DATA_ID)
+          .single();
+
+        if (data?.description) {
+          setStandingsData(JSON.parse(data.description));
+        }
+      } catch (e) {
+        console.log('No saved standings data found');
+      }
+    };
+    loadStandingsData();
+
+    // Subscribe to changes
+    const channel = supabase
+      .channel('standings-changes')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'promos',
+        filter: `id=eq.${SYSTEM_STANDINGS_DATA_ID}`,
+      }, (payload) => {
+        if (payload.new && 'description' in payload.new) {
+          try {
+            setStandingsData(JSON.parse(payload.new.description as string));
+          } catch (e) {
+            console.error('Failed to parse standings update');
+          }
+        }
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
   const toggleTheme = useCallback(() => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(newTheme);
@@ -185,6 +246,29 @@ export function DPLProvider({ children }: { children: ReactNode }) {
 
   const getTeamById = useCallback((id: string) => teams.find(t => t.id === id), [teams]);
   const getGroupNames = useCallback(() => groupNames, [groupNames]);
+
+  // Find series score for a team by matching names between DPLContext teams and standings data
+  const getSeriesScoreForTeam = useCallback((team: Team): string | null => {
+    const teamName = `${team.player1}/${team.player2}`.toLowerCase();
+    const player1Lower = team.player1.toLowerCase();
+    const player2Lower = team.player2.toLowerCase();
+
+    for (const group of standingsData) {
+      for (const standingsTeam of group.teams) {
+        const standingsNameLower = standingsTeam.name.toLowerCase();
+        // Try multiple matching strategies
+        if (
+          standingsNameLower === teamName ||
+          standingsNameLower.includes(player1Lower) ||
+          standingsNameLower.includes(player2Lower) ||
+          teamName.includes(standingsNameLower)
+        ) {
+          return standingsTeam.seriesScore || null;
+        }
+      }
+    }
+    return null;
+  }, [standingsData]);
 
   const updateTeam = useCallback((id: string, updates: Partial<Team>) =>
     updateTeamMutation.mutate({ id, updates }), [updateTeamMutation]);
@@ -284,6 +368,7 @@ export function DPLProvider({ children }: { children: ReactNode }) {
     updateLeyjEntry, addLeyjEntry, deleteLeyjEntry,
     setCurrentWeek, setWeekDateRange, advanceWeek, viewArchivedWeek, startPlayoffs,
     updateGroupName, getGroupNames, getTeamById,
+    standingsData, getSeriesScoreForTeam,
   }), [
     isLoading, error, teams, matchups, rankings, bets, promos, weeklyLines, leyjEntries,
     currentWeek, weekDateRange, weekArchive, isPlayoffs, theme, toggleTheme,
@@ -294,6 +379,7 @@ export function DPLProvider({ children }: { children: ReactNode }) {
     updateLeyjEntry, addLeyjEntry, deleteLeyjEntry,
     setCurrentWeek, setWeekDateRange, advanceWeek, viewArchivedWeek, startPlayoffs,
     updateGroupName, getGroupNames, getTeamById,
+    standingsData, getSeriesScoreForTeam,
   ]);
 
   return <DPLContext.Provider value={value}>{children}</DPLContext.Provider>;

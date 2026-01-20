@@ -33,7 +33,7 @@ interface SortableRankingCardProps {
 }
 
 function SortableRankingCard({ teamId, index }: SortableRankingCardProps) {
-  const { rankings, getTeamById, isCommissioner, updateRanking } = useDPL();
+  const { rankings, getTeamById, isCommissioner, updateRanking, getSeriesScoreForTeam } = useDPL();
   const ranking = rankings.find(r => r.teamId === teamId);
   const team = getTeamById(teamId);
   const [isEditingNotes, setIsEditingNotes] = useState(false);
@@ -157,7 +157,7 @@ function SortableRankingCard({ teamId, index }: SortableRankingCardProps) {
 
       {/* Record */}
       <div className="text-right shrink-0">
-        <p className="text-sm font-medium">{team.wins}-{team.losses}</p>
+        <p className="text-sm font-medium">{getSeriesScoreForTeam(team) || `${team.wins}-${team.losses}`}</p>
         <p className="text-xs text-muted-foreground">Record</p>
       </div>
 
