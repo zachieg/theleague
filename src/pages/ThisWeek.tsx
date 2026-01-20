@@ -14,7 +14,7 @@ const getWeekStorageId = (week: number) => `__SYSTEM_WEEK_${week}_ID`;
 
 const weekDateRanges: Record<number, string> = {
   1: "January 20-27, 2026",
-  2: "January 27 - February 3, 2026"
+  2: "January 22nd - January 26th, 2026"
 };
 
 interface WeekMatchup {
@@ -28,7 +28,7 @@ interface WeekMatchup {
   location?: string;
 }
 
-const initialMatchups: WeekMatchup[] = [
+const week1Matchups: WeekMatchup[] = [
   { id: '1', team1: 'Somolly Zukerman', team2: 'Roth/Fardon', score1: 0, score2: 0, status: 'upcoming' },
   { id: '2', team1: 'BK/Ape', team2: 'Austin/Fran', score1: 0, score2: 0, status: 'upcoming' },
   { id: '3', team1: 'Saif/Stevo', team2: 'Londono/Devan', score1: 0, score2: 0, status: 'upcoming' },
@@ -46,6 +46,29 @@ const initialMatchups: WeekMatchup[] = [
   { id: '15', team1: 'Max/Stadt', team2: 'Trussler/Gomez', score1: 0, score2: 0, status: 'upcoming' },
   { id: '16', team1: 'Pashby/Cox', team2: 'Lanier/Stein', score1: 0, score2: 0, status: 'upcoming' },
 ];
+
+const week2Matchups: WeekMatchup[] = [
+  { id: '1', team1: 'Somolly Zukerman', team2: 'Austin/Fran', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '2', team1: 'BK/Ape', team2: 'Roth/Fardon', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '3', team1: 'Saif/Stevo', team2: 'Niklas/Rohin', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '4', team1: 'Adi/Bena', team2: 'Londono/Devan', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '5', team1: "Bl'cracka", team2: 'Saul/Klineman', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '6', team1: 'Stiefel/Sheward', team2: 'Beckett/Sean', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '7', team1: 'Will/Lesinski', team2: 'Isaac/Hamlin', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '8', team1: 'Meretsky/Arizpe', team2: 'Truman/Jeb', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '9', team1: 'Jews', team2: 'Nate/Matthew', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '10', team1: 'Harrison/Ellis', team2: 'Tal/Hakan', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '11', team1: 'NarcChuckBerk', team2: 'Kishan/Leo', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '12', team1: 'Ryan/Domingo', team2: 'Jaisal/Nico', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '13', team1: 'Zach/David', team2: 'Titty/Saahil', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '14', team1: 'BMa/Bola', team2: 'Dominic/Pratham', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '15', team1: 'Max/Stadt', team2: 'Pashby/Cox', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '16', team1: 'Trussler/Gomez', team2: 'Lanier/Stein', score1: 0, score2: 0, status: 'upcoming' },
+];
+
+const getInitialMatchups = (week: number): WeekMatchup[] => {
+  return week === 1 ? week1Matchups : week2Matchups;
+};
 interface MatchupCardProps {
   matchup: WeekMatchup;
   onUpdate: (id: string, updates: Partial<WeekMatchup>) => void;
@@ -257,7 +280,7 @@ function MatchupCard({ matchup, onUpdate, isCommissioner, index }: MatchupCardPr
 
 export default function ThisWeek() {
   const { isCommissioner } = useDPL();
-  const [matchups, setMatchups] = useState<WeekMatchup[]>(initialMatchups);
+  const [matchups, setMatchups] = useState<WeekMatchup[]>(week2Matchups);
   const [isLoaded, setIsLoaded] = useState(false);
   const [selectedWeek, setSelectedWeek] = useState(2); // Default to Week 2
 
@@ -275,9 +298,10 @@ export default function ThisWeek() {
           .eq('id', weekStorageId)
           .single();
 
+        const weekMatchups = getInitialMatchups(selectedWeek);
         if (data?.description) {
           const saved = JSON.parse(data.description) as WeekMatchup[];
-          const merged = initialMatchups.map(initial => {
+          const merged = weekMatchups.map(initial => {
             const saved_matchup = saved.find(s => s.id === initial.id);
             return saved_matchup ? { ...initial, ...saved_matchup } : initial;
           });
@@ -293,7 +317,7 @@ export default function ThisWeek() {
 
             if (legacyData?.description) {
               const saved = JSON.parse(legacyData.description) as WeekMatchup[];
-              const merged = initialMatchups.map(initial => {
+              const merged = weekMatchups.map(initial => {
                 const saved_matchup = saved.find(s => s.id === initial.id);
                 return saved_matchup ? { ...initial, ...saved_matchup } : initial;
               });
@@ -301,15 +325,16 @@ export default function ThisWeek() {
               // Migrate to new storage key
               await saveMatchupsToWeek(merged, 1);
             } else {
-              setMatchups(initialMatchups);
+              setMatchups(weekMatchups);
             }
           } else {
             // No data for this week yet, use initial matchups
-            setMatchups(initialMatchups);
+            setMatchups(weekMatchups);
           }
         }
       } catch (e) {
         // For Week 1, try legacy storage as fallback
+        const weekMatchups = getInitialMatchups(selectedWeek);
         if (selectedWeek === 1) {
           try {
             const { data: legacyData } = await supabase
@@ -320,7 +345,7 @@ export default function ThisWeek() {
 
             if (legacyData?.description) {
               const saved = JSON.parse(legacyData.description) as WeekMatchup[];
-              const merged = initialMatchups.map(initial => {
+              const merged = weekMatchups.map(initial => {
                 const saved_matchup = saved.find(s => s.id === initial.id);
                 return saved_matchup ? { ...initial, ...saved_matchup } : initial;
               });
@@ -328,13 +353,13 @@ export default function ThisWeek() {
               // Migrate to new storage key
               await saveMatchupsToWeek(merged, 1);
             } else {
-              setMatchups(initialMatchups);
+              setMatchups(weekMatchups);
             }
           } catch {
-            setMatchups(initialMatchups);
+            setMatchups(weekMatchups);
           }
         } else {
-          setMatchups(initialMatchups);
+          setMatchups(weekMatchups);
         }
       }
       setIsLoaded(true);
