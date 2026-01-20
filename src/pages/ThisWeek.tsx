@@ -9,7 +9,13 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 
-const SYSTEM_THIS_WEEK_ID = '__SYSTEM_THIS_WEEK__';
+const SYSTEM_THIS_WEEK_ID = '__SYSTEM_THIS_WEEK__'; // Legacy key for migration
+const getWeekStorageId = (week: number) => `__SYSTEM_WEEK_${week}_ID`;
+
+const weekDateRanges: Record<number, string> = {
+  1: "January 20-27, 2026",
+  2: "January 27 - February 3, 2026"
+};
 
 interface WeekMatchup {
   id: string;
@@ -253,41 +259,96 @@ export default function ThisWeek() {
   const { isCommissioner } = useDPL();
   const [matchups, setMatchups] = useState<WeekMatchup[]>(initialMatchups);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [selectedWeek, setSelectedWeek] = useState(2); // Default to Week 2
 
-  // Load matchups from Supabase on mount
+  // Load matchups from Supabase based on selected week
   useEffect(() => {
     const loadMatchups = async () => {
+      setIsLoaded(false);
+      const weekStorageId = getWeekStorageId(selectedWeek);
+
       try {
+        // First, try to load from week-specific storage
         const { data } = await supabase
           .from('promos')
           .select('description')
-          .eq('id', SYSTEM_THIS_WEEK_ID)
+          .eq('id', weekStorageId)
           .single();
 
         if (data?.description) {
           const saved = JSON.parse(data.description) as WeekMatchup[];
-          // Merge saved data with initial matchups (in case new matchups were added)
           const merged = initialMatchups.map(initial => {
             const saved_matchup = saved.find(s => s.id === initial.id);
             return saved_matchup ? { ...initial, ...saved_matchup } : initial;
           });
           setMatchups(merged);
+        } else {
+          // For Week 1, try to migrate from legacy storage if no week-specific data exists
+          if (selectedWeek === 1) {
+            const { data: legacyData } = await supabase
+              .from('promos')
+              .select('description')
+              .eq('id', SYSTEM_THIS_WEEK_ID)
+              .single();
+
+            if (legacyData?.description) {
+              const saved = JSON.parse(legacyData.description) as WeekMatchup[];
+              const merged = initialMatchups.map(initial => {
+                const saved_matchup = saved.find(s => s.id === initial.id);
+                return saved_matchup ? { ...initial, ...saved_matchup } : initial;
+              });
+              setMatchups(merged);
+              // Migrate to new storage key
+              await saveMatchupsToWeek(merged, 1);
+            } else {
+              setMatchups(initialMatchups);
+            }
+          } else {
+            // No data for this week yet, use initial matchups
+            setMatchups(initialMatchups);
+          }
         }
       } catch (e) {
-        console.log('No saved matchups found, using defaults');
+        // For Week 1, try legacy storage as fallback
+        if (selectedWeek === 1) {
+          try {
+            const { data: legacyData } = await supabase
+              .from('promos')
+              .select('description')
+              .eq('id', SYSTEM_THIS_WEEK_ID)
+              .single();
+
+            if (legacyData?.description) {
+              const saved = JSON.parse(legacyData.description) as WeekMatchup[];
+              const merged = initialMatchups.map(initial => {
+                const saved_matchup = saved.find(s => s.id === initial.id);
+                return saved_matchup ? { ...initial, ...saved_matchup } : initial;
+              });
+              setMatchups(merged);
+              // Migrate to new storage key
+              await saveMatchupsToWeek(merged, 1);
+            } else {
+              setMatchups(initialMatchups);
+            }
+          } catch {
+            setMatchups(initialMatchups);
+          }
+        } else {
+          setMatchups(initialMatchups);
+        }
       }
       setIsLoaded(true);
     };
     loadMatchups();
-  }, []);
+  }, [selectedWeek]);
 
-  // Save matchups to Supabase
-  const saveMatchups = async (data: WeekMatchup[]) => {
+  // Save matchups to Supabase for a specific week
+  const saveMatchupsToWeek = async (data: WeekMatchup[], week: number) => {
     try {
       await supabase
         .from('promos')
         .upsert({
-          id: SYSTEM_THIS_WEEK_ID,
+          id: getWeekStorageId(week),
           title: 'SYSTEM_CONFIG',
           description: JSON.stringify(data),
           active: false,
@@ -295,6 +356,11 @@ export default function ThisWeek() {
     } catch (e) {
       console.error('Failed to save matchups:', e);
     }
+  };
+
+  // Save matchups to the currently selected week
+  const saveMatchups = async (data: WeekMatchup[]) => {
+    await saveMatchupsToWeek(data, selectedWeek);
   };
 
   const handleUpdateMatchup = (id: string, updates: Partial<WeekMatchup>) => {
@@ -319,12 +385,31 @@ export default function ThisWeek() {
           className="mb-8"
         >
           <h1 className="text-4xl md:text-5xl font-bold mb-2">
-            <span className="text-gradient">Week 1</span>
+            <span className="text-gradient">Week {selectedWeek}</span>
           </h1>
+
+          {/* Week Selector */}
+          <div className="flex gap-2 mb-4">
+            <Button
+              variant={selectedWeek === 1 ? "default" : "outline"}
+              size="sm"
+              onClick={() => setSelectedWeek(1)}
+            >
+              Week 1
+            </Button>
+            <Button
+              variant={selectedWeek === 2 ? "default" : "outline"}
+              size="sm"
+              onClick={() => setSelectedWeek(2)}
+            >
+              Week 2
+            </Button>
+          </div>
+
           <div className="flex flex-wrap items-center gap-4 text-muted-foreground">
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4" />
-              <span>January 20 - 27, 2026</span>
+              <span>{weekDateRanges[selectedWeek]}</span>
             </div>
             <div className="flex items-center gap-4 text-sm">
               <span className="px-2 py-0.5 rounded-full bg-gold/20 text-gold">{upcomingCount} Pending</span>
