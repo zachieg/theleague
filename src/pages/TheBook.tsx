@@ -47,25 +47,26 @@ interface WeeklyLineEntry {
   team1Odds: string;
   team2Odds: string;
   hidden?: boolean;
+  week: number;
 }
 
 const DEFAULT_WEEKLY_LINES: WeeklyLineEntry[] = [
-  { id: '1', team1: 'Somolly Zukerman', team2: 'Roth/Fardon', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '2', team1: 'BK/Ape', team2: 'Austin/Fran', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '3', team1: 'Saif/Stevo', team2: 'Londono/Devan', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '4', team1: 'Adi/Bena', team2: 'Niklas/Rohin', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '5', team1: "Bl'cracka", team2: 'Stiefel/Sheward', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '6', team1: 'Saul/Klineman', team2: 'Beckett/Sean', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '7', team1: 'Will/Lesinski', team2: 'Meretsky/Arizpe', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '8', team1: 'Isaac/Hamlin', team2: 'Truman/Jeb', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '9', team1: 'Jews', team2: 'Harrison/Ellis', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '10', team1: 'Tal/Hakan', team2: 'Nate/Matthew', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '11', team1: 'NarcChuckBerk', team2: 'Jaisal/Nico', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '12', team1: 'Ryan/Domingo', team2: 'Kishan/Leo', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '13', team1: 'Zach/David', team2: 'Dominic/Pratham', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '14', team1: 'BMa/Bola', team2: 'Titty/Saahil', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '15', team1: 'Max/Stadt', team2: 'Trussler/Gomez', team1Odds: '', team2Odds: '', hidden: false },
-  { id: '16', team1: 'Pashby/Cox', team2: 'Lanier/Stein', team1Odds: '', team2Odds: '', hidden: false },
+  { id: '1', team1: 'Somolly Zukerman', team2: 'Roth/Fardon', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '2', team1: 'Hart/Ape', team2: 'Austin/Fran', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '3', team1: 'Saif/Stevo', team2: 'Londono/Devan', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '4', team1: 'Adi/Bena', team2: 'Niklas/Rohin', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '5', team1: "Bl'cracka", team2: 'Stiefel/Sheward', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '6', team1: 'Saul/Klineman', team2: 'Beckett/Sean', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '7', team1: 'Will/Lesinski', team2: 'Meretsky/Arizpe', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '8', team1: 'Isaac/Hamlin', team2: 'Truman/Jeb', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '9', team1: 'Jews', team2: 'Harrison/Ellis', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '10', team1: 'Tal/Hakan', team2: 'Nate/Matthew', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '11', team1: 'NarcChuckBerk', team2: 'Jaisal/Nico', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '12', team1: 'Ryan/Domingo', team2: 'Kishan/Leo', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '13', team1: 'Zach/David', team2: 'Dominic/Pratham', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '14', team1: 'BMa/Bola', team2: 'Titty/Saahil', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '15', team1: 'Max/Stadt', team2: 'Trussler/Gomez', team1Odds: '', team2Odds: '', week: 1, hidden: false },
+  { id: '16', team1: 'Pashby/Cox', team2: 'Lanier/Stein', team1Odds: '', team2Odds: '', week: 1, hidden: false },
 ];
 
 interface FuturesEntry {
@@ -244,6 +245,9 @@ export default function TheBook() {
   const [weeklyLinesData, setWeeklyLinesData] = useState<WeeklyLineEntry[]>(DEFAULT_WEEKLY_LINES);
   const [editingWeeklyLine, setEditingWeeklyLine] = useState<{ id: string; field: 'team1Odds' | 'team2Odds' } | null>(null);
   const [weeklyLineEditValue, setWeeklyLineEditValue] = useState('');
+  const [selectedWeek, setSelectedWeek] = useState(1);
+  const [isAddLineOpen, setIsAddLineOpen] = useState(false);
+  const [newLine, setNewLine] = useState({ team1: '', team2: '', team1Odds: '', team2Odds: '' });
 
   // Dnd-kit sensors for futures drag and drop
   const sensors = useSensors(
@@ -278,7 +282,13 @@ export default function TheBook() {
           .eq('id', SYSTEM_WEEKLY_LINES_ID)
           .single();
         if (linesRecord?.description) {
-          setWeeklyLinesData(JSON.parse(linesRecord.description));
+          const loadedData = JSON.parse(linesRecord.description);
+          // Migrate old data without week property
+          const migratedData = loadedData.map((line: any) => ({
+            ...line,
+            week: line.week || 1,
+          }));
+          setWeeklyLinesData(migratedData);
         }
       } catch (e) {
         // Use defaults if not found
@@ -342,8 +352,24 @@ export default function TheBook() {
     saveWeeklyLines(newData);
   };
 
-  const visibleWeeklyLines = weeklyLinesData.filter(line => !line.hidden);
-  const hiddenWeeklyLines = weeklyLinesData.filter(line => line.hidden);
+  const handleAddLine = () => {
+    const newId = String(Math.max(...weeklyLinesData.map(l => parseInt(l.id) || 0), 0) + 1);
+    const newLineEntry: WeeklyLineEntry = {
+      id: newId,
+      team1: newLine.team1,
+      team2: newLine.team2,
+      team1Odds: newLine.team1Odds,
+      team2Odds: newLine.team2Odds,
+      week: selectedWeek,
+      hidden: false,
+    };
+    saveWeeklyLines([...weeklyLinesData, newLineEntry]);
+    setIsAddLineOpen(false);
+    setNewLine({ team1: '', team2: '', team1Odds: '', team2Odds: '' });
+  };
+
+    const visibleWeeklyLines = weeklyLinesData.filter(line => !line.hidden && line.week === selectedWeek);
+  const hiddenWeeklyLines = weeklyLinesData.filter(line => line.hidden && line.week === selectedWeek);
 
   // Save futures to Supabase
   const saveFutures = async (data: FuturesEntry[]) => {
@@ -626,28 +652,96 @@ export default function TheBook() {
               className="glass rounded-xl overflow-hidden"
             >
               <div className="p-4 border-b border-border/50 flex items-center justify-between">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <TrendingUp className="w-5 h-5 text-primary" />
-                  <h2 className="text-xl font-bold">Week 1 Lines</h2>
-                  {isCommissioner && <span className="text-xs text-muted-foreground ml-2">(click odds to edit)</span>}
-                </div>
-                {isCommissioner && hiddenWeeklyLines.length > 0 && (
-                  <Select onValueChange={(id) => handleUnhideWeeklyLine(id)}>
-                    <SelectTrigger className="w-56 h-9">
-                      <div className="flex items-center gap-2">
-                        <Eye className="w-4 h-4" />
-                        <span>Unhide ({hiddenWeeklyLines.length} hidden)</span>
-                      </div>
+                  <h2 className="text-xl font-bold">Week {selectedWeek} Lines</h2>
+                  <Select value={String(selectedWeek)} onValueChange={(val) => setSelectedWeek(parseInt(val))}>
+                    <SelectTrigger className="w-28 h-9">
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {hiddenWeeklyLines.map(line => (
-                        <SelectItem key={line.id} value={line.id}>
-                          {line.team1} vs {line.team2}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value="1">Week 1</SelectItem>
+                      <SelectItem value="2">Week 2</SelectItem>
+                      <SelectItem value="3">Week 3</SelectItem>
                     </SelectContent>
                   </Select>
-                )}
+                  {isCommissioner && <span className="text-xs text-muted-foreground">(click odds to edit)</span>}
+                </div>
+                <div className="flex items-center gap-2">
+                  {isCommissioner && (
+                    <Dialog open={isAddLineOpen} onOpenChange={setIsAddLineOpen}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="sm" className="h-9">
+                          <Plus className="w-4 h-4 mr-1" />
+                          Add Line
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Add Week {selectedWeek} Line</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div>
+                            <Label htmlFor="team1">Team 1</Label>
+                            <Input
+                              id="team1"
+                              value={newLine.team1}
+                              onChange={(e) => setNewLine({ ...newLine, team1: e.target.value })}
+                              placeholder="Team 1 name"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="team2">Team 2</Label>
+                            <Input
+                              id="team2"
+                              value={newLine.team2}
+                              onChange={(e) => setNewLine({ ...newLine, team2: e.target.value })}
+                              placeholder="Team 2 name"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="team1Odds">Team 1 Odds</Label>
+                            <Input
+                              id="team1Odds"
+                              value={newLine.team1Odds}
+                              onChange={(e) => setNewLine({ ...newLine, team1Odds: e.target.value })}
+                              placeholder="e.g., -150"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="team2Odds">Team 2 Odds</Label>
+                            <Input
+                              id="team2Odds"
+                              value={newLine.team2Odds}
+                              onChange={(e) => setNewLine({ ...newLine, team2Odds: e.target.value })}
+                              placeholder="e.g., +130"
+                            />
+                          </div>
+                          <Button onClick={handleAddLine} className="w-full">
+                            Add Line
+                          </Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  )}
+                  {isCommissioner && hiddenWeeklyLines.length > 0 && (
+                    <Select onValueChange={(id) => handleUnhideWeeklyLine(id)}>
+                      <SelectTrigger className="w-56 h-9">
+                        <div className="flex items-center gap-2">
+                          <Eye className="w-4 h-4" />
+                          <span>Unhide ({hiddenWeeklyLines.length} hidden)</span>
+                        </div>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {hiddenWeeklyLines.map(line => (
+                          <SelectItem key={line.id} value={line.id}>
+                            {line.team1} vs {line.team2}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <Table>

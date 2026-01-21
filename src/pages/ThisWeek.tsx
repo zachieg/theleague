@@ -30,7 +30,7 @@ interface WeekMatchup {
 
 const week1Matchups: WeekMatchup[] = [
   { id: '1', team1: 'Somolly Zukerman', team2: 'Roth/Fardon', score1: 0, score2: 0, status: 'upcoming' },
-  { id: '2', team1: 'BK/Ape', team2: 'Austin/Fran', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '2', team1: 'Hart/Ape', team2: 'Austin/Fran', score1: 0, score2: 0, status: 'upcoming' },
   { id: '3', team1: 'Saif/Stevo', team2: 'Londono/Devan', score1: 0, score2: 0, status: 'upcoming' },
   { id: '4', team1: 'Adi/Bena', team2: 'Niklas/Rohin', score1: 0, score2: 0, status: 'upcoming' },
   { id: '5', team1: "Bl'cracka", team2: 'Stiefel/Sheward', score1: 0, score2: 0, status: 'upcoming' },
@@ -49,7 +49,7 @@ const week1Matchups: WeekMatchup[] = [
 
 const week2Matchups: WeekMatchup[] = [
   { id: '1', team1: 'Somolly Zukerman', team2: 'Austin/Fran', score1: 0, score2: 0, status: 'upcoming' },
-  { id: '2', team1: 'BK/Ape', team2: 'Roth/Fardon', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '2', team1: 'Hart/Ape', team2: 'Roth/Fardon', score1: 0, score2: 0, status: 'upcoming' },
   { id: '3', team1: 'Saif/Stevo', team2: 'Niklas/Rohin', score1: 0, score2: 0, status: 'upcoming' },
   { id: '4', team1: 'Adi/Bena', team2: 'Londono/Devan', score1: 0, score2: 0, status: 'upcoming' },
   { id: '5', team1: "Bl'cracka", team2: 'Saul/Klineman', score1: 0, score2: 0, status: 'upcoming' },

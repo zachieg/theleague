@@ -47,7 +47,7 @@ const DEFAULT_STANDINGS: StandingsGroup[] = [
     name: 'Group A',
     teams: [
       { id: 'a1', name: 'Somolly Zukerman', wins: '', losses: '', seriesScore: '' },
-      { id: 'a2', name: 'BK/Ape', wins: '', losses: '', seriesScore: '' },
+      { id: 'a2', name: 'Hart/Ape', wins: '', losses: '', seriesScore: '' },
       { id: 'a3', name: 'Roth/Fardon', wins: '', losses: '', seriesScore: '' },
       { id: 'a4', name: 'Austin/Fran', wins: '', losses: '', seriesScore: '' },
     ]
