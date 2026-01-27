@@ -130,30 +130,30 @@ export default function LeyjOfTheWeek() {
         </motion.div>
 
         {/* Current Winner */}
-        {currentWinner && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2 }}
-            className="mb-16"
-          >
-            <div className="glass rounded-2xl p-8 md:p-12 relative overflow-hidden border-2 border-gold/30">
-              {/* Decorative elements */}
-              <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-gold/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 w-40 h-40 bg-gradient-to-tr from-primary/20 to-transparent" />
-              <div className="absolute top-4 left-4 flex gap-2">
-                <Sparkles className="w-6 h-6 text-gold animate-pulse" />
-                <Star className="w-5 h-5 text-gold/70" />
-              </div>
-              <div className="absolute top-4 right-4 flex gap-2">
-                <Star className="w-5 h-5 text-gold/70" />
-                <Sparkles className="w-6 h-6 text-gold animate-pulse" />
-              </div>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.2 }}
+          className="mb-16"
+        >
+          <div className="glass rounded-2xl p-8 md:p-12 relative overflow-hidden border-2 border-gold/30">
+            {/* Decorative elements */}
+            <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-gold/20 to-transparent" />
+            <div className="absolute bottom-0 left-0 w-40 h-40 bg-gradient-to-tr from-primary/20 to-transparent" />
+            <div className="absolute top-4 left-4 flex gap-2">
+              <Sparkles className="w-6 h-6 text-gold animate-pulse" />
+              <Star className="w-5 h-5 text-gold/70" />
+            </div>
+            <div className="absolute top-4 right-4 flex gap-2">
+              <Star className="w-5 h-5 text-gold/70" />
+              <Sparkles className="w-6 h-6 text-gold animate-pulse" />
+            </div>
 
-              <div className="relative z-10 text-center">
-                <p className="text-sm text-muted-foreground mb-2">Week {currentWinner.week} Winner</p>
-                
-                {editingId === currentWinner.id ? (
+            <div className="relative z-10 text-center">
+              <p className="text-sm text-muted-foreground mb-2">Week 2 Winner</p>
+
+              {currentWinner ? (
+                editingId === currentWinner.id ? (
                   <div className="space-y-4 max-w-md mx-auto">
                     <Input
                       value={editWinner}
@@ -196,11 +196,13 @@ export default function LeyjOfTheWeek() {
                       </Button>
                     )}
                   </>
-                )}
-              </div>
+                )
+              ) : (
+                <p className="text-2xl text-muted-foreground mt-4">TBD</p>
+              )}
             </div>
-          </motion.div>
-        )}
+          </div>
+        </motion.div>
 
         {/* Add New Entry - Commissioner Only */}
         {isCommissioner && (
