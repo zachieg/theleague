@@ -14,7 +14,8 @@ const getWeekStorageId = (week: number) => `__SYSTEM_WEEK_${week}_ID`;
 
 const weekDateRanges: Record<number, string> = {
   1: "January 20-27, 2026",
-  2: "January 22nd - January 26th, 2026"
+  2: "January 22nd - January 26th, 2026",
+  3: "January 29th - February 1st, 2026"
 };
 
 interface WeekMatchup {
@@ -66,8 +67,29 @@ const week2Matchups: WeekMatchup[] = [
   { id: '16', team1: 'Trussler/Gomez', team2: 'Lanier/Stein', score1: 0, score2: 0, status: 'upcoming' },
 ];
 
+const week3Matchups: WeekMatchup[] = [
+  { id: '1', team1: 'Somolly Zukerman', team2: 'Jart/Ape', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '2', team1: 'Austin/Fran', team2: 'Roth/Fardon', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '3', team1: 'Saif/Stevo', team2: 'Adi/Bena', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '4', team1: 'Londono/Devan', team2: 'Niklas/Rohin', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '5', team1: "Bl'cracka", team2: 'Beckett/Sean', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '6', team1: 'Saul/Klineman', team2: 'Stiefel/Sheward', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '7', team1: 'Will/Lesinski', team2: 'Truman/Jeb', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '8', team1: 'Isaac/Hamlin', team2: 'Meretsky/Arizpe', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '9', team1: 'Jews', team2: 'Tal/Hakan', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '10', team1: 'Harrison/Ellis', team2: 'Nate/Matthew', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '11', team1: 'NarcChuckBerk', team2: 'Ryan/Domingo', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '12', team1: 'Kishan/Leo', team2: 'Jaisal/Nico', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '13', team1: 'Zach/David', team2: 'BMa/Bola', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '14', team1: 'Titty/Saahil', team2: 'Dominic/Pratham', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '15', team1: 'Max/Stadt', team2: 'Lanier/Stein', score1: 0, score2: 0, status: 'upcoming' },
+  { id: '16', team1: 'Trussler/Gomez', team2: 'Pashby/Cox', score1: 0, score2: 0, status: 'upcoming' },
+];
+
 const getInitialMatchups = (week: number): WeekMatchup[] => {
-  return week === 1 ? week1Matchups : week2Matchups;
+  if (week === 1) return week1Matchups;
+  if (week === 2) return week2Matchups;
+  return week3Matchups;
 };
 interface MatchupCardProps {
   matchup: WeekMatchup;
@@ -280,9 +302,9 @@ function MatchupCard({ matchup, onUpdate, isCommissioner, index }: MatchupCardPr
 
 export default function ThisWeek() {
   const { isCommissioner } = useDPL();
-  const [matchups, setMatchups] = useState<WeekMatchup[]>(week2Matchups);
+  const [matchups, setMatchups] = useState<WeekMatchup[]>(week3Matchups);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [selectedWeek, setSelectedWeek] = useState(2); // Default to Week 2
+  const [selectedWeek, setSelectedWeek] = useState(3); // Default to Week 3
 
   // Load matchups from Supabase based on selected week
   useEffect(() => {
@@ -428,6 +450,13 @@ export default function ThisWeek() {
               onClick={() => setSelectedWeek(2)}
             >
               Week 2
+            </Button>
+            <Button
+              variant={selectedWeek === 3 ? "default" : "outline"}
+              size="sm"
+              onClick={() => setSelectedWeek(3)}
+            >
+              Week 3
             </Button>
           </div>
 
