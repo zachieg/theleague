@@ -33,4 +33,7 @@ export const queryKeys = {
     all: ['weekArchive'] as const,
     byWeek: (week: number) => ['weekArchive', week] as const,
   },
+  bracketMatchups: {
+    all: ['bracketMatchups'] as const,
+  },
 };

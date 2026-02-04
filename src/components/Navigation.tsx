@@ -16,6 +16,7 @@ const navLinks = [
   { path: '/book', label: 'El Libro' },
   { path: '/leyj', label: 'Leyj of the Week' },
   { path: '/standings', label: 'Standings' },
+  { path: '/bracket', label: 'The Bracket' },
   { path: '/photos', label: 'Photos' },
 ];
 

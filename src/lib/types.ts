@@ -68,6 +68,18 @@ export interface LeyjEntry {
   date: string;
 }
 
+export interface BracketMatchup {
+  id: string;
+  round: number;          // 1=R16, 2=QF, 3=SF, 4=Final
+  position: number;       // Position within the round
+  seed1: number | null;   // Seed number (1-16) or null for later rounds
+  seed2: number | null;
+  team1Name: string;      // Display name (editable by commissioner)
+  team2Name: string;
+  score1: number;         // 0-2 (best of 3)
+  score2: number;
+}
+
 export type MovementIndicator = 'up' | 'down' | 'same';
 
 export const getMovement = (current: number, previous: number): MovementIndicator => {

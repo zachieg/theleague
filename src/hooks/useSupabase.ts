@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { queryKeys } from '@/lib/queryKeys';
-import type { Team, Matchup, RankingEntry, Bet, Promo, WeeklyLine, LeyjEntry } from '@/lib/types';
+import type { Team, Matchup, RankingEntry, Bet, Promo, WeeklyLine, LeyjEntry, BracketMatchup } from '@/lib/types';
 import { toast } from 'sonner';
 
 class SupabaseError extends Error {
@@ -964,6 +964,91 @@ export function useAddWeekArchive() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.weekArchive.all });
+    },
+  });
+}
+
+// ============================================
+// BRACKET MATCHUPS HOOKS
+// ============================================
+
+function dbBracketMatchupToBracketMatchup(row: any): BracketMatchup {
+  return {
+    id: row.id,
+    round: row.round,
+    position: row.position,
+    seed1: row.seed1,
+    seed2: row.seed2,
+    team1Name: row.team1_name || '',
+    team2Name: row.team2_name || '',
+    score1: row.score1 || 0,
+    score2: row.score2 || 0,
+  };
+}
+
+function bracketMatchupToDbBracketMatchup(matchup: Partial<BracketMatchup>): any {
+  const result: any = {};
+  if (matchup.id !== undefined) result.id = matchup.id;
+  if (matchup.round !== undefined) result.round = matchup.round;
+  if (matchup.position !== undefined) result.position = matchup.position;
+  if (matchup.seed1 !== undefined) result.seed1 = matchup.seed1;
+  if (matchup.seed2 !== undefined) result.seed2 = matchup.seed2;
+  if (matchup.team1Name !== undefined) result.team1_name = matchup.team1Name;
+  if (matchup.team2Name !== undefined) result.team2_name = matchup.team2Name;
+  if (matchup.score1 !== undefined) result.score1 = matchup.score1;
+  if (matchup.score2 !== undefined) result.score2 = matchup.score2;
+  return result;
+}
+
+export function useBracketMatchups() {
+  return useQuery({
+    queryKey: queryKeys.bracketMatchups.all,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('bracket_matchups')
+        .select('*')
+        .order('round', { ascending: true })
+        .order('position', { ascending: true });
+
+      if (error) handleSupabaseError(error);
+      return (data || []).map(dbBracketMatchupToBracketMatchup);
+    },
+  });
+}
+
+export function useUpdateBracketMatchup() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: Partial<BracketMatchup> }) => {
+      const { data, error } = await supabase
+        .from('bracket_matchups')
+        .update(bracketMatchupToDbBracketMatchup(updates))
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) handleSupabaseError(error);
+      return dbBracketMatchupToBracketMatchup(data);
+    },
+    onMutate: async ({ id, updates }) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.bracketMatchups.all });
+      const previous = queryClient.getQueryData<BracketMatchup[]>(queryKeys.bracketMatchups.all);
+
+      queryClient.setQueryData<BracketMatchup[]>(queryKeys.bracketMatchups.all, (old) =>
+        old?.map(m => m.id === id ? { ...m, ...updates } : m)
+      );
+
+      return { previous };
+    },
+    onError: (_err, _variables, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(queryKeys.bracketMatchups.all, context.previous);
+      }
+      toast.error('Failed to update bracket');
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.bracketMatchups.all });
     },
   });
 }

@@ -81,6 +81,14 @@ export function useRealtimeSubscription() {
           queryClient.invalidateQueries({ queryKey: queryKeys.weekArchive.all });
         }
       )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'bracket_matchups' },
+        () => {
+          console.log('[Realtime] bracket_matchups changed');
+          queryClient.invalidateQueries({ queryKey: queryKeys.bracketMatchups.all });
+        }
+      )
       .subscribe((status) => {
         console.log('[Realtime] Subscription status:', status);
       });
