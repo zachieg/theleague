@@ -36,7 +36,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { supabase } from '@/integrations/supabase/client';
 
 // System config IDs for storing JSON in promos table
-const SYSTEM_FUTURES_ID = '__SYSTEM_FUTURES__';
+const SYSTEM_FUTURES_ID = '__SYSTEM_FUTURES_PLAYOFFS__';
 const SYSTEM_WEEKLY_LINES_ID = '__SYSTEM_WEEKLY_LINES__';
 const BOOK_ANNOUNCEMENT_KEY = 'dpl_book_announcement';
 
@@ -75,40 +75,24 @@ interface FuturesEntry {
   odds: number;
 }
 
-// Default futures data - separate from power rankings
+// Default playoff futures data - 16 playoff teams only
 const DEFAULT_FUTURES_DATA: FuturesEntry[] = [
-  { id: '1', team: "Gayer / Kamenetz D", odds: -125 },
-  { id: '2', team: "Tateosian / Zoller", odds: 140 },
-  { id: '3', team: "Laitinen / Lesinski", odds: 145 },
-  { id: '4', team: "Harkavy / Zuckerman", odds: 145 },
-  { id: '5', team: "Garon / Rosenstadt", odds: 230 },
-  { id: '6', team: "Hoag / Zukerman", odds: 240 },
-  { id: '7', team: "Berkowitz / Lambert", odds: 250 },
-  { id: '8', team: "Prabhu / Levitt", odds: 260 },
-  { id: '9', team: "Teitelbaum / Chunduri", odds: 350 },
-  { id: '10', team: "Khabie / Necheles", odds: 350 },
-  { id: '11', team: "Kruger / Hamlin", odds: 350 },
-  { id: '12', team: "Stiefel / Sheward", odds: 400 },
-  { id: '13', team: "Hofmann / Kotain", odds: 450 },
-  { id: '14', team: "Pashby / Cox", odds: 450 },
-  { id: '15', team: "Trussler / Gomez", odds: 600 },
-  { id: '16', team: "Merestsky / Arizpe", odds: 650 },
-  { id: '17', team: "Londono / Harrison", odds: 700 },
-  { id: '18', team: "Kulish / Kamenetz", odds: 750 },
-  { id: '19', team: "Aizenberg / Mahmutogluu", odds: 800 },
-  { id: '20', team: "Roth / Fardon", odds: 850 },
-  { id: '21', team: "Toulouse / Contreras", odds: 850 },
-  { id: '22', team: "Truman / Scipio Del Campo", odds: 850 },
-  { id: '23', team: "Okada / Boccuzzi", odds: 850 },
-  { id: '24', team: "Berman / Smith", odds: 900 },
-  { id: '25', team: "Bryner / Pramer", odds: 900 },
-  { id: '26', team: "Hartig / Jeng", odds: 1000 },
-  { id: '27', team: "Lanier / Stein", odds: 1000 },
-  { id: '28', team: "Kalapatapu / Bers", odds: 1200 },
-  { id: '29', team: "Malhotra / Weller", odds: 1250 },
-  { id: '30', team: "Ma / Eros", odds: 1450 },
-  { id: '31', team: "Rosenstock / Benarroch", odds: 1750 },
-  { id: '32', team: "Bazer / Klineman", odds: 1750 },
+  { id: '1', team: "Zach/David", odds: 0 },
+  { id: '2', team: "Will/Lesinski", odds: 0 },
+  { id: '3', team: "Stephen/Saif", odds: 0 },
+  { id: '4', team: "Pashby/Cox", odds: 0 },
+  { id: '5', team: "Sam/Zoller", odds: 0 },
+  { id: '6', team: "Hoag/Jake", odds: 0 },
+  { id: '7', team: "Harrison/Ellis", odds: 0 },
+  { id: '8', team: "Jaisal/Nico", odds: 0 },
+  { id: '9', team: "Stiefel/Sheward", odds: 0 },
+  { id: '10', team: "Jart/Ape", odds: 0 },
+  { id: '11', team: "Titty/Saahil", odds: 0 },
+  { id: '12', team: "Niklas/Rohin", odds: 0 },
+  { id: '13', team: "Trussler/Gomez", odds: 0 },
+  { id: '14', team: "NarcChuck", odds: 0 },
+  { id: '15', team: "Tal/Hakan", odds: 0 },
+  { id: '16', team: "Meretsky/Arizpe", odds: 0 },
 ];
 
 // Sortable row component for futures
