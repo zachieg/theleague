@@ -50,6 +50,8 @@ interface WeeklyLineEntry {
   week: number;
 }
 
+const weekLabel = (week: number) => week <= 3 ? `Week ${week}` : 'Playoff Rd 1';
+
 const DEFAULT_WEEKLY_LINES: WeeklyLineEntry[] = [
   { id: '1', team1: 'Somolly Zukerman', team2: 'Roth/Fardon', team1Odds: '', team2Odds: '', week: 1, hidden: false },
   { id: '2', team1: 'Hart/Ape', team2: 'Austin/Fran', team1Odds: '', team2Odds: '', week: 1, hidden: false },
@@ -638,7 +640,7 @@ export default function TheBook() {
               <div className="p-4 border-b border-border/50 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <TrendingUp className="w-5 h-5 text-primary" />
-                  <h2 className="text-xl font-bold">Week {selectedWeek} Lines</h2>
+                  <h2 className="text-xl font-bold">{weekLabel(selectedWeek)} Lines</h2>
                   <Select value={String(selectedWeek)} onValueChange={(val) => setSelectedWeek(parseInt(val))}>
                     <SelectTrigger className="w-28 h-9">
                       <SelectValue />
@@ -647,6 +649,7 @@ export default function TheBook() {
                       <SelectItem value="1">Week 1</SelectItem>
                       <SelectItem value="2">Week 2</SelectItem>
                       <SelectItem value="3">Week 3</SelectItem>
+                      <SelectItem value="4">Playoff Rd 1</SelectItem>
                     </SelectContent>
                   </Select>
                   {isCommissioner && <span className="text-xs text-muted-foreground">(click odds to edit)</span>}
@@ -662,7 +665,7 @@ export default function TheBook() {
                       </DialogTrigger>
                       <DialogContent>
                         <DialogHeader>
-                          <DialogTitle>Add Week {selectedWeek} Line</DialogTitle>
+                          <DialogTitle>Add {weekLabel(selectedWeek)} Line</DialogTitle>
                         </DialogHeader>
                         <div className="space-y-4">
                           <div>
