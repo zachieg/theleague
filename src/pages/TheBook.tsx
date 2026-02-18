@@ -50,7 +50,11 @@ interface WeeklyLineEntry {
   week: number;
 }
 
-const weekLabel = (week: number) => week <= 3 ? `Week ${week}` : 'Playoff Rd 1';
+const weekLabel = (week: number) => {
+  if (week <= 3) return `Week ${week}`;
+  if (week === 4) return 'Playoff Rd 1';
+  return 'Elite 8';
+};
 
 const DEFAULT_WEEKLY_LINES: WeeklyLineEntry[] = [
   { id: '1', team1: 'Somolly Zukerman', team2: 'Roth/Fardon', team1Odds: '', team2Odds: '', week: 1, hidden: false },
@@ -650,6 +654,7 @@ export default function TheBook() {
                       <SelectItem value="2">Week 2</SelectItem>
                       <SelectItem value="3">Week 3</SelectItem>
                       <SelectItem value="4">Playoff Rd 1</SelectItem>
+                      <SelectItem value="5">Elite 8</SelectItem>
                     </SelectContent>
                   </Select>
                   {isCommissioner && <span className="text-xs text-muted-foreground">(click odds to edit)</span>}
