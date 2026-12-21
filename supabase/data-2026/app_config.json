@@ -1,0 +1,18 @@
+[
+  {
+    "id": "main",
+    "current_week": 1,
+    "week_date_range": "January 12-18, 2026",
+    "is_playoffs": false,
+    "group_names": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H"
+    ]
+  }
+]

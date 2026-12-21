@@ -1,0 +1,167 @@
+[
+  {
+    "id": "br-r1-5",
+    "round": 1,
+    "position": 5,
+    "seed1": 7,
+    "seed2": 10,
+    "team1_name": "DEI",
+    "team2_name": "Stiefel/Sheward",
+    "score1": 0,
+    "score2": 2
+  },
+  {
+    "id": "br-r1-6",
+    "round": 1,
+    "position": 6,
+    "seed1": 6,
+    "seed2": 11,
+    "team1_name": "Harrison/Ellis",
+    "team2_name": "Kevin Warsh",
+    "score1": 2,
+    "score2": 1
+  },
+  {
+    "id": "br-r1-1",
+    "round": 1,
+    "position": 1,
+    "seed1": 8,
+    "seed2": 9,
+    "team1_name": "Somolly Zuk",
+    "team2_name": "Yak Attack",
+    "score1": 2,
+    "score2": 0
+  },
+  {
+    "id": "br-r1-4",
+    "round": 1,
+    "position": 4,
+    "seed1": 2,
+    "seed2": 15,
+    "team1_name": "Tryhards",
+    "team2_name": "Irrelevant",
+    "score1": 2,
+    "score2": 1
+  },
+  {
+    "id": "br-r1-3",
+    "round": 1,
+    "position": 3,
+    "seed1": 4,
+    "seed2": 13,
+    "team1_name": "Cock",
+    "team2_name": "Titty",
+    "score1": 2,
+    "score2": 0
+  },
+  {
+    "id": "br-r1-0",
+    "round": 1,
+    "position": 0,
+    "seed1": 1,
+    "seed2": 16,
+    "team1_name": "Zach/David",
+    "team2_name": "Arizpeepeepoo",
+    "score1": 2,
+    "score2": 0
+  },
+  {
+    "id": "br-r2-3",
+    "round": 2,
+    "position": 3,
+    "seed1": null,
+    "seed2": null,
+    "team1_name": "Harrison/Ellis",
+    "team2_name": "Narc & GA",
+    "score1": 2,
+    "score2": 1
+  },
+  {
+    "id": "br-r2-1",
+    "round": 2,
+    "position": 1,
+    "seed1": null,
+    "seed2": null,
+    "team1_name": "The Don",
+    "team2_name": "Cock",
+    "score1": 2,
+    "score2": 1
+  },
+  {
+    "id": "br-r2-2",
+    "round": 2,
+    "position": 2,
+    "seed1": null,
+    "seed2": null,
+    "team1_name": "Tryhards",
+    "team2_name": "Stiefel/Sheward",
+    "score1": 2,
+    "score2": 1
+  },
+  {
+    "id": "br-r2-0",
+    "round": 2,
+    "position": 0,
+    "seed1": null,
+    "seed2": null,
+    "team1_name": "Zach/David",
+    "team2_name": "Somolly Zuk",
+    "score1": 2,
+    "score2": 0
+  },
+  {
+    "id": "br-r3-1",
+    "round": 3,
+    "position": 1,
+    "seed1": null,
+    "seed2": null,
+    "team1_name": "Saif/Stevo",
+    "team2_name": "Harrison/Ellis",
+    "score1": 2,
+    "score2": 0
+  },
+  {
+    "id": "br-r4-0",
+    "round": 4,
+    "position": 0,
+    "seed1": null,
+    "seed2": null,
+    "team1_name": "Zach/David",
+    "team2_name": "Saif/Stevo",
+    "score1": 0,
+    "score2": 0
+  },
+  {
+    "id": "br-r3-0",
+    "round": 3,
+    "position": 0,
+    "seed1": null,
+    "seed2": null,
+    "team1_name": "Zach/David",
+    "team2_name": "The Don",
+    "score1": 2,
+    "score2": 0
+  },
+  {
+    "id": "br-r1-2",
+    "round": 1,
+    "position": 2,
+    "seed1": 5,
+    "seed2": 12,
+    "team1_name": "The Don",
+    "team2_name": "Nik/Rohin",
+    "score1": 2,
+    "score2": 1
+  },
+  {
+    "id": "br-r1-7",
+    "round": 1,
+    "position": 7,
+    "seed1": 3,
+    "seed2": 14,
+    "team1_name": "Goyslop",
+    "team2_name": "Narc & GA",
+    "score1": 0,
+    "score2": 2
+  }
+]

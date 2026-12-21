@@ -1,0 +1,23 @@
+[
+  {
+    "id": "wl1",
+    "matchup_id": "m4",
+    "team1_odds": -120,
+    "team2_odds": 100,
+    "spread": null
+  },
+  {
+    "id": "wl2",
+    "matchup_id": "m6",
+    "team1_odds": 150,
+    "team2_odds": -180,
+    "spread": null
+  },
+  {
+    "id": "wl3",
+    "matchup_id": "m8",
+    "team1_odds": 1000,
+    "team2_odds": -2000,
+    "spread": null
+  }
+]

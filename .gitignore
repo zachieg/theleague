@@ -28,3 +28,7 @@ dist-ssr
 
 # Local folders
 DPL/
+
+# Claude Code temp files
+tmpclaude-*
+nul
