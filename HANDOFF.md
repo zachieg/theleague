@@ -2,59 +2,69 @@
 
 **The site:** https://theleague-chi.vercel.app
 
----
+## Running the league (no tech needed)
 
-## Running the league (every commissioner, no tech needed)
+Open the site, click **Commissioner**, and enter the password (ask Zach). Edit buttons appear on every page. Changes save right away and everyone sees them.
 
-1. Open the site and click **Commissioner**. Get the password from Zach.
-2. Edit buttons show up on every page: This Week scores, Standings, Power Rankings, El Libro, Leyj of the Week, and The Bracket.
-3. Changes save right away and show up for everyone.
+That's all you need week to week.
 
-That's the whole weekly job.
+## Changing the site itself
 
----
+1. Make a free [GitHub](https://github.com) account and send Zach your username. Accept the invite email GitHub sends you.
+2. In GitHub, go to **Settings → Emails** and turn on **Keep my email addresses private**.
+3. Install [Claude Code](https://claude.com/claude-code).
+4. Copy everything in the box below, paste it into Claude Code, and follow along. Claude does the rest.
 
-## Changing the site (any commissioner)
+```text
+I'm one of the new commissioners of DPL (Die Pong League), our fraternity's league
+at Northwestern ZBT. I'm taking over the league website from Zach. I'm new to
+coding, so use simple language, go one step at a time, and ask me before doing
+anything that can't be undone.
 
-Zach still owns the code (on GitHub) and the hosting (on Vercel). You're added as a collaborator, which lets you change anything. You need a free [GitHub](https://github.com) account and [Claude Code](https://claude.com/claude-code).
+ABOUT THE SITE
+- Live site: https://theleague-chi.vercel.app
+- Code: https://github.com/zachieg/theleague (public). I've been added as a collaborator.
+- Every push to the main branch goes live automatically in about a minute (Vercel).
+- The league data (teams, scores, odds, etc.) is in a Supabase database. The
+  connection details are already in the repo's .env file, so there's nothing to set up.
 
-The code is **public**: anyone can read it, which is what lets Vercel's free plan publish everyone's changes. Never put passwords or private info in it.
+PLEASE SET ME UP
+1. Check that Git and Node.js (LTS) are installed. If not, walk me through installing them.
+2. Make sure I can push to GitHub from this computer. The GitHub CLI (gh auth login)
+   is the easiest way.
+3. Ask me where to put the project, then clone the repo there and run npm install.
+4. Set this repo's git user.email to my private GitHub address
+   (<my id>+<my username>@users.noreply.github.com, which you can look up with gh)
+   so my personal email never shows up publicly.
+5. Read CLAUDE.md in the repo. It explains how the site works and what to update
+   each season.
+6. Start the site on my computer (npm run dev, then http://localhost:8080) and show me.
+Then ask me what I want to change.
 
-**One-time setup:**
-1. Send Zach your GitHub username, then accept the invite email from GitHub.
-2. Recommended: in GitHub, go to **Settings → Emails** and turn on **Keep my email addresses private**. Your changes are public, and this keeps your email off them.
-3. In Claude Code, ask: *"Download github.com/zachieg/theleague to my computer and open it. Set my git email for it to my private GitHub email address."*
-
-**Changing something:**
-- Open the `theleague` folder in Claude Code and describe what you want in plain English. Claude reads `CLAUDE.md` to learn how the site works.
-- Ask Claude to run the site so you can preview it. ⚠️ The preview uses the **real** league data, so anything you edit in commissioner mode while testing is live.
-- When you're happy, ask Claude to commit and push. The live site updates in about a minute.
-- **Broke something?** Ask Claude: *"Undo my last change and push."*
-- **Change not showing up after a few minutes?** Ask Claude to check that your push actually went through. If it did, tell Zach so he can look at Vercel.
-
----
+RULES TO FOLLOW EVERY TIME
+- The preview on my computer uses the REAL league data. Anything changed in
+  commissioner mode while testing is live for everyone. Warn me before touching data.
+- Never delete rows in the promos table whose id starts with __SYSTEM_. They hold
+  the standings, futures and weekly lines.
+- The repo is public. Never commit passwords, secret keys or anyone's personal info.
+  (The Supabase key already in .env is a public key, so that one is fine.)
+- Before publishing, run npm run build to make sure nothing is broken. Then commit
+  with a clear message and push to main. Tell me when it's live.
+- If something breaks after a push, undo it with git revert and push again.
+- Before any big data change (like starting a new season), save a copy of the
+  current data first, as CLAUDE.md explains.
+```
 
 ## Starting a new season
 
-Some 2026 content is written into the code: the team names and matchups on This Week, the starting standings, the futures list, the "DPL 2026" labels, and the Photos link. Once a year, ask Claude Code something like:
+After Claude has set you up, tell it something like:
 
-> Set this site up for the 2027 season. Here are the teams and groups: … Here are the Week 1 matchups: … Change every "2026" to 2027 and clear last season's scores, odds and bracket. Update the Photos link to: …
+> Set up the site for the 2027 season. Here are the teams and groups: … Here are the Week 1 matchups: … Change every "2026" to 2027, clear last season's scores, odds and bracket, and update the Photos link to: …
 
-After that, fill in everything else in commissioner mode as usual.
+Claude knows from `CLAUDE.md` everywhere that needs changing. Then fill in the rest in commissioner mode as usual.
 
----
+## Good to know
 
-## Don't break these
-
-- **Promos with ids that start with `__SYSTEM_`.** The site stores standings, futures and weekly lines in them. Never delete those.
-- **The database** most likely lives inside Zach's Lovable project. You don't need access to it for normal use. If it's ever lost, `supabase/schema.sql` and `supabase/seed-2026.sql` rebuild it in a new free Supabase project.
 - **The password only hides the edit buttons.** It isn't real security, so don't put anything private on the site.
-
----
-
-## Zach's checklist
-
-- [ ] Text the commissioners the link and the password
-- [ ] Add each one as a collaborator: GitHub → theleague → **Settings → Collaborators → Add people**
-- [ ] Keep the repo **public**. Vercel's free plan blocks other people's changes on a private repo; this was tested.
-- [ ] Keep your GitHub, Vercel and Lovable accounts. They're free, and the code, the site and the database live there.
+- **Zach owns the accounts behind the site**: GitHub (the code), Vercel (the hosting) and Lovable (where the database lives). They're all free. The repo has to stay **public** for your changes to go live, because Vercel's free plan blocks them on a private repo.
+- **Backup:** if the database is ever lost, `supabase/schema.sql` and `supabase/seed-2026.sql` rebuild it in a new free Supabase project. Claude can walk you through it.
