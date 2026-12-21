@@ -1,6 +1,6 @@
 # DPL website: handoff
 
-**The site:** https://theleague-chi.vercel.app. Once the new owner moves it to their own Vercel account (below), the link may change.
+**The site:** https://theleague-chi.vercel.app
 
 ---
 
@@ -14,21 +14,20 @@ That's the whole weekly job.
 
 ---
 
-## Owning the site (one commissioner)
+## Changing the site (any commissioner)
 
-One person owns the code and the hosting. You need free accounts on [GitHub](https://github.com) and [Vercel](https://vercel.com), plus [Claude Code](https://claude.com/claude-code).
+Zach still owns the code (on GitHub) and the hosting (on Vercel). You're added as a collaborator, which lets you change anything. You need a free [GitHub](https://github.com) account and [Claude Code](https://claude.com/claude-code).
 
 **One-time setup:**
-1. Zach transfers this GitHub repo to you. Accept the email from GitHub.
-2. Go to vercel.com and sign up with **Continue with GitHub**. Then **Add New → Project**, pick `theleague`, and click **Deploy**. Leave the settings alone.
-3. Optional: in the project's **Settings → Domains**, add a free name like `dpl-zbt.vercel.app`. That becomes the link to share.
-4. Tell Zach it's live so he can delete his copy.
+1. Send Zach your GitHub username, then accept the invite email from GitHub.
+2. In Claude Code, ask: *"Download github.com/zachieg/theleague to my computer and open it."*
 
 **Changing something:**
 - Open the `theleague` folder in Claude Code and describe what you want in plain English. Claude reads `CLAUDE.md` to learn how the site works.
 - Ask Claude to run the site so you can preview it. ⚠️ The preview uses the **real** league data, so anything you edit in commissioner mode while testing is live.
-- When you're happy, ask Claude to commit and push. Vercel puts it on the live site in about a minute.
-- If something breaks: in Vercel, go to **Deployments**, open the previous one, and click **Instant Rollback**.
+- When you're happy, ask Claude to commit and push. The live site updates in about a minute.
+- **Broke something?** Ask Claude: *"Undo my last change and push."*
+- **Change not showing up after a few minutes?** Tell Zach. Vercel's free plan sometimes holds back changes from collaborators (see his checklist).
 
 ---
 
@@ -53,6 +52,8 @@ After that, fill in everything else in commissioner mode as usual.
 ## Zach's checklist
 
 - [ ] Text the commissioners the link and the password
-- [ ] Transfer the GitHub repo to the new owner: repo **Settings → Danger Zone → Transfer ownership**
-- [ ] Once their Vercel copy is live, delete yours: Vercel → `theleague` → **Settings → General → Delete Project**
-- [ ] Keep the Lovable project (that's where the database lives)
+- [ ] Add each one as a collaborator: GitHub → theleague → **Settings → Collaborators → Add people**
+- [ ] Have one of them push a tiny test change. If it shows up on the site within a couple of minutes, you're done. If Vercel → theleague → **Deployments** shows it as **Blocked**, pick one fix:
+  - Make the repo public (**Settings → General → Change visibility**). Nothing secret is in it, but anyone could read the code and league content.
+  - Transfer the repo to one commissioner (**Settings → Danger Zone → Transfer ownership**), who imports it on their own free Vercel account. The site link will change.
+- [ ] Keep your GitHub, Vercel and Lovable accounts. They're free, and the code, the site and the database live there.
