@@ -18,16 +18,19 @@ That's the whole weekly job.
 
 Zach still owns the code (on GitHub) and the hosting (on Vercel). You're added as a collaborator, which lets you change anything. You need a free [GitHub](https://github.com) account and [Claude Code](https://claude.com/claude-code).
 
+The code is **public**: anyone can read it, which is what lets Vercel's free plan publish everyone's changes. Never put passwords or private info in it.
+
 **One-time setup:**
 1. Send Zach your GitHub username, then accept the invite email from GitHub.
-2. In Claude Code, ask: *"Download github.com/zachieg/theleague to my computer and open it."*
+2. Recommended: in GitHub, go to **Settings → Emails** and turn on **Keep my email addresses private**. Your changes are public, and this keeps your email off them.
+3. In Claude Code, ask: *"Download github.com/zachieg/theleague to my computer and open it. Set my git email for it to my private GitHub email address."*
 
 **Changing something:**
 - Open the `theleague` folder in Claude Code and describe what you want in plain English. Claude reads `CLAUDE.md` to learn how the site works.
 - Ask Claude to run the site so you can preview it. ⚠️ The preview uses the **real** league data, so anything you edit in commissioner mode while testing is live.
 - When you're happy, ask Claude to commit and push. The live site updates in about a minute.
 - **Broke something?** Ask Claude: *"Undo my last change and push."*
-- **Change not showing up after a few minutes?** Tell Zach. Vercel's free plan sometimes holds back changes from collaborators (see his checklist).
+- **Change not showing up after a few minutes?** Ask Claude to check that your push actually went through. If it did, tell Zach so he can look at Vercel.
 
 ---
 
@@ -53,7 +56,5 @@ After that, fill in everything else in commissioner mode as usual.
 
 - [ ] Text the commissioners the link and the password
 - [ ] Add each one as a collaborator: GitHub → theleague → **Settings → Collaborators → Add people**
-- [ ] Have one of them push a tiny test change. If it shows up on the site within a couple of minutes, you're done. If Vercel → theleague → **Deployments** shows it as **Blocked**, pick one fix:
-  - Make the repo public (**Settings → General → Change visibility**). Nothing secret is in it, but anyone could read the code and league content.
-  - Transfer the repo to one commissioner (**Settings → Danger Zone → Transfer ownership**), who imports it on their own free Vercel account. The site link will change.
+- [ ] Keep the repo **public**. Vercel's free plan blocks other people's changes on a private repo; this was tested.
 - [ ] Keep your GitHub, Vercel and Lovable accounts. They're free, and the code, the site and the database live there.
