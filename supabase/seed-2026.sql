@@ -135,8 +135,8 @@ insert into public.bracket_matchups (id, round, position, seed1, seed2, team1_na
   ('br-r2-2', 2, 2, null, null, 'Tryhards', 'Stiefel/Sheward', 2, 1),
   ('br-r2-0', 2, 0, null, null, 'Zach/David', 'Somolly Zuk', 2, 0),
   ('br-r3-1', 3, 1, null, null, 'Saif/Stevo', 'Harrison/Ellis', 2, 0),
-  ('br-r4-0', 4, 0, null, null, 'Zach/David', 'Saif/Stevo', 0, 0),
   ('br-r3-0', 3, 0, null, null, 'Zach/David', 'The Don', 2, 0),
+  ('br-r4-0', 4, 0, null, null, 'Zach/David', 'Saif/Stevo', 1, 2),
   ('br-r1-2', 1, 2, 5, 12, 'The Don', 'Nik/Rohin', 2, 1),
   ('br-r1-7', 1, 7, 3, 14, 'Goyslop', 'Narc & GA', 0, 2)
 on conflict (id) do update set round = excluded.round, position = excluded.position, seed1 = excluded.seed1, seed2 = excluded.seed2, team1_name = excluded.team1_name, team2_name = excluded.team2_name, score1 = excluded.score1, score2 = excluded.score2;

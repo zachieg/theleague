@@ -121,17 +121,6 @@
     "score2": 0
   },
   {
-    "id": "br-r4-0",
-    "round": 4,
-    "position": 0,
-    "seed1": null,
-    "seed2": null,
-    "team1_name": "Zach/David",
-    "team2_name": "Saif/Stevo",
-    "score1": 0,
-    "score2": 0
-  },
-  {
     "id": "br-r3-0",
     "round": 3,
     "position": 0,
@@ -141,6 +130,17 @@
     "team2_name": "The Don",
     "score1": 2,
     "score2": 0
+  },
+  {
+    "id": "br-r4-0",
+    "round": 4,
+    "position": 0,
+    "seed1": null,
+    "seed2": null,
+    "team1_name": "Zach/David",
+    "team2_name": "Saif/Stevo",
+    "score1": 1,
+    "score2": 2
   },
   {
     "id": "br-r1-2",
