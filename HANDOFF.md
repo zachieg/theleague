@@ -16,8 +16,8 @@ That's all you need week to week.
 4. Copy everything in the box below, paste it into Claude Code, and follow along. Claude does the rest.
 
 ```text
-I'm one of the new commissioners of DPL (Die Pong League), our fraternity's league
-at Northwestern ZBT. I'm taking over the league website from Zach. I'm new to
+I'm one of the new commissioners of DPL (Dpong league), our league
+at Northwestern ZBT. I might be newer to
 coding, so use simple language, go one step at a time, and ask me before doing
 anything that can't be undone.
 
@@ -61,7 +61,7 @@ After Claude has set you up, tell it something like:
 
 > Set up the site for the 2027 season. Here are the teams and groups: … Here are the Week 1 matchups: … Change every "2026" to 2027, clear last season's scores, odds and bracket, and update the Photos link to: …
 
-Claude knows from `CLAUDE.md` everywhere that needs changing. Then fill in the rest in commissioner mode as usual.
+Claude knows from `CLAUDE.md` everywhere that needs changing. Stephen and Saif won the 2026 chip. Then fill in the rest in commissioner mode as usual.
 
 ## Good to know
 
