@@ -1,6 +1,6 @@
 # DPL website: handoff
 
-**The site:** https://theleague-chi.vercel.app
+**The site:** https://dingus.academy (backup link: https://theleague-chi.vercel.app)
 
 ## Running the league (no tech needed)
 
@@ -22,7 +22,7 @@ coding, so use simple language, go one step at a time, and ask me before doing
 anything that can't be undone.
 
 ABOUT THE SITE
-- Live site: https://theleague-chi.vercel.app
+- Live site: https://dingus.academy (also at https://theleague-chi.vercel.app)
 - Code: https://github.com/zachieg/theleague (public). I've been added as a collaborator.
 - Every push to the main branch goes live automatically in about a minute (Vercel).
 - The league data (teams, scores, odds, etc.) is in a Supabase database. The
@@ -66,5 +66,5 @@ Claude knows from `CLAUDE.md` everywhere that needs changing. Stephen and Saif w
 ## Good to know
 
 - **The password only hides the edit buttons.** It isn't real security, so don't put anything private on the site.
-- **Zach owns the accounts behind the site**: GitHub (the code), Vercel (the hosting) and Lovable (where the database lives). They're all free. The repo has to stay **public** for your changes to go live, because Vercel's free plan blocks them on a private repo.
+- **Zach owns the accounts behind the site**: GitHub (the code), Vercel (the hosting), Lovable (where the database lives) and the dingus.academy domain. Ask him if you want the domain changed. The repo has to stay **public** for your changes to go live, because Vercel's free plan blocks them on a private repo.
 - **Backup:** if the database is ever lost, `supabase/schema.sql` and `supabase/seed-2026.sql` rebuild it in a new free Supabase project. Claude can walk you through it.
